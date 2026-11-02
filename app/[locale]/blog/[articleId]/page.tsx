@@ -1,62 +1,12 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import prisma from '@/prisma/client'
 import Footer from '../../components/Footer'
 import Navbar from '../../components/Navbar'
 import RichText from '../../components/RichText'
-import { isScheduled, isThinArticle, SECTION_ORDER, stripRichText } from '@/lib/blog'
+import { articleJsonLd, isThinArticle, stripRichText } from '@/lib/blog'
+import { getArticle } from './getArticle'
 import { localeAlternates } from '@/lib/seo/alternates'
-
-const ARTICLE_SELECT = {
-    id: true,
-    slug: true,
-    title: true,
-    titleEn: true,
-    content: true,
-    contentEn: true,
-    metaDesc: true,
-    metaDescEn: true,
-    img: true,
-    publishedAt: true,
-    Section: {
-        select: {
-            id: true,
-            title: true,
-            titleEn: true,
-            content: true,
-            contentEn: true,
-            list: true,
-        },
-        orderBy: SECTION_ORDER,
-    }
-}
-
-// ── Data fetcher — visitors never see an article before its publish time ───
-async function getArticle(slugOrId: string) {
-    const article = await findArticle(slugOrId)
-    return article && !isScheduled(article.publishedAt) ? article : null
-}
-
-// Tries slug first, then falls back to MongoDB id
-async function findArticle(slugOrId: string) {
-    // Next.js may or may not decode the URL param — normalise to be safe
-    let decoded = slugOrId;
-    try { decoded = decodeURIComponent(slugOrId); } catch { /* already decoded */ }
-
-    // 1. Try as slug (findFirst avoids issues with nullable @unique on MongoDB)
-    const bySlug = await prisma.article.findFirst({
-        where: { slug: decoded },
-        select: ARTICLE_SELECT,
-    }).catch(() => null);
-    if (bySlug) return bySlug;
-
-    // 2. Fallback: try as ObjectId (old bookmarks / backward compat)
-    return prisma.article.findUnique({
-        where: { id: slugOrId },
-        select: ARTICLE_SELECT,
-    }).catch(() => null);
-}
 
 // ── Dynamic metadata is handled by layout.tsx ─────────────────────────────
 // (kept here as a no-op stub so the route doesn't lose metadata if layout fails)
@@ -115,6 +65,10 @@ export default async function ArticlePage(
 
     return (
         <>
+            <script
+                type='application/ld+json'
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(article, params.locale)) }}
+            />
             <Navbar />
 
             {/*

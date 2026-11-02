@@ -19,6 +19,68 @@ export const isScheduled =(publishedAt: Date | string | null | undefined, now: D
     !!publishedAt && new Date(publishedAt).getTime() > now.getTime();
 
 /**
+ * Article title for the <title> tag. Search engines cut (and Bing flags) titles over ~70
+ * characters, so long ones end at the last whole word with "…". The H1 and social cards
+ * keep the full title.
+ */
+export function seoTitle(title: string, max = 65): string {
+    const clean = title.trim();
+    if (clean.length <= max) return clean;
+    const cut = clean.slice(0, max);
+    const space = cut.lastIndexOf(" ");
+    return (space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s:|,،\-–—?؟]+$/, "") + "…";
+}
+
+type JsonLdArticle = {
+    id: string; slug: string | null; img: string; publishedAt: Date | null;
+    title: string; titleEn: string | null; content: string; contentEn: string | null;
+    metaDesc: string | null; metaDescEn: string | null;
+};
+
+const SITE = "https://www.nitg-eg.com";
+
+/**
+ * BlogPosting + BreadcrumbList JSON-LD, so search engines and AI answers know what the
+ * article is, who published it and when, and where it sits in the site.
+ */
+export function articleJsonLd(article: JsonLdArticle, locale: string) {
+    const isAr = locale === "ar";
+    const url = `${SITE}/${locale}/blog/${encodeURIComponent(article.slug ?? article.id)}`;
+    const title = isAr ? article.title : (article.titleEn || article.title);
+    const description = isAr
+        ? (article.metaDesc || stripRichText(article.content).slice(0, 155))
+        : (article.metaDescEn || stripRichText(article.contentEn || article.content).slice(0, 155));
+    const org = { "@type": "Organization", name: "N.I.T Egypt", url: SITE };
+    const crumbs = [
+        [isAr ? "الرئيسية" : "Home", `${SITE}/${locale}`],
+        [isAr ? "المدونة" : "Blog", `${SITE}/${locale}/blog`],
+        [title, url],
+    ];
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                headline: seoTitle(title, 110),
+                description,
+                image: article.img.startsWith("/") ? `${SITE}${article.img}` : article.img,
+                datePublished: article.publishedAt?.toISOString(),
+                dateModified: article.publishedAt?.toISOString(),
+                inLanguage: isAr ? "ar" : "en",
+                url,
+                mainEntityOfPage: { "@type": "WebPage", "@id": url },
+                author: org,
+                publisher: { ...org, logo: { "@type": "ImageObject", url: `${SITE}/og-image.png` } },
+            },
+            {
+                "@type": "BreadcrumbList",
+                itemListElement: crumbs.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+            },
+        ],
+    };
+}
+
+/**
  * Parse an optional publish time sent by the dashboard (ISO string).
  * `undefined` → not sent, `null` → invalid.
  */

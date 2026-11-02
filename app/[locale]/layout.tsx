@@ -65,10 +65,8 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://ish-test-jswidget.testingserver.diginovia.dev" />
-        {/* hreflang — tell Google about AR/EN alternates */}
-        <link rel="alternate" hrefLang="ar" href="https://www.nitg-eg.com/ar" />
-        <link rel="alternate" hrefLang="en" href="https://www.nitg-eg.com/en" />
-        <link rel="alternate" hrefLang="x-default" href="https://www.nitg-eg.com/ar" />
+        {/* hreflang comes from each page's metadata `alternates.languages` — a site-wide
+            pair here would tell crawlers every page's alternate is the home page. */}
       </head>
       <body
         className={clsx(
@@ -93,7 +91,9 @@ export default async function LocaleLayout({
             containerStyle={{ zIndex: 9999999 }}
           />
         </NextIntlClientProvider>
-        <Script
+        {/* Plain <script>, not next/script: JSON-LD must be in the server HTML, since
+            next/script injects it client-side where crawlers that don't run JS miss it. */}
+        <script
           id="org-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -135,7 +135,7 @@ export default async function LocaleLayout({
             }),
           }}
         />
-        <Script
+        <script
           id="localbusiness-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
