@@ -1,6 +1,7 @@
 import React from 'react'
 import FAQSchema from '../../components/FAQSchema'
 import FAQSection from '../../components/FAQSection'
+import RelatedGuides from '../../components/RelatedGuides'
 import BreadcrumbsJsonLd from '../../components/BreadcrumbsJsonLd'
 import MoodleHeader from './components/MoodleHeader'
 import MoodleFeatures from './components/MoodleFeatures'
@@ -32,6 +33,7 @@ export default function MoodlePage({ params: { locale } }: { params: { locale: s
             <ProjectShowcaseSection service='moodle-lms' />
             <ScrollReveal><MoodleProcess /></ScrollReveal>
             <ScrollReveal><MoodlePricing /></ScrollReveal>
+            <ScrollReveal><RelatedGuides service="moodle" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="moodle" /></ScrollReveal>
             <ScrollReveal><Contact key='moodle-contact' /></ScrollReveal>
             <Footer />

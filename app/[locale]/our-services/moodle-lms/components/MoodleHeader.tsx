@@ -41,7 +41,7 @@ const MoodleHeader = async () => {
                             <h1 className='text-xl md:text-2xl lg:text-3xl 2xl:text-5xl font-bold leading-tight drop-shadow-lg'>
                                 <span className='text-white'>Moodle LMS</span>
                                 <span className='block mt-2' style={{ color: '#00FFCD' }}>
-                                    {isAr ? 'إنشاء منصة تعليمية احترافية' : 'LMS Development & Customization'}
+                                    {isAr ? 'إنشاء منصة تعليمية احترافية' : 'Arabic & English Platform Development'}
                                 </span>
                             </h1>
                         </div>

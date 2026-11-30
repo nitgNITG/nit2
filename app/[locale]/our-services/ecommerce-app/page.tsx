@@ -1,6 +1,7 @@
 import React from 'react'
 import FAQSchema from '../../components/FAQSchema'
 import FAQSection from '../../components/FAQSection'
+import RelatedGuides from '../../components/RelatedGuides'
 import BreadcrumbsJsonLd from '../../components/BreadcrumbsJsonLd'
 import EcommerceHeader from './components/EcommerceHeader'
 import EcommerceFeatures from './components/EcommerceFeatures'
@@ -32,6 +33,7 @@ export default function EcommercePage({ params: { locale } }: { params: { locale
             <ProjectShowcaseSection service='ecommerce-app' />
             <ScrollReveal><EcommerceProcess /></ScrollReveal>
             <ScrollReveal><EcommercePricing /></ScrollReveal>
+            <ScrollReveal><RelatedGuides service="ecommerce" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="ecommerce" /></ScrollReveal>
             <ScrollReveal><Contact key='ecommerce-contact' /></ScrollReveal>
             <Footer />
