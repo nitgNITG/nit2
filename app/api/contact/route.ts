@@ -36,8 +36,11 @@ async function uniqueVerifyCode(): Promise<string> {
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
-        const { name, email, phone, subject, message, country, service, budget, timeline, role, pain, _hp,
-                sourcePage, sourceRef, utmSource, utmMedium, utmCampaign, locale } = body;
+        const { name, email, phone, subject, message, country, service, budget, timeline, role, pain, _hp, locale } = body;
+        // Lead source — browser-supplied text: strings only, trimmed (see lib/attribution.ts).
+        const src = (v: unknown, max = 300) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
+        const sourcePage = src(body.sourcePage), landingPage = src(body.landingPage), sourceRef = src(body.sourceRef, 200);
+        const utmSource = src(body.utmSource, 100), utmMedium = src(body.utmMedium, 100), utmCampaign = src(body.utmCampaign, 150);
 
         // ── Honeypot check (bots fill hidden fields, humans don't) ────────────
         if (_hp) {
@@ -79,7 +82,7 @@ export async function POST(req: NextRequest) {
         await prisma.contact.create({
             data: {
                 name, email, phone, subject, message, country, service, budget, timeline, role, pain, score, stage,
-                sourcePage, sourceRef, utmSource, utmMedium, utmCampaign,
+                sourcePage, landingPage, sourceRef, utmSource, utmMedium, utmCampaign,
                 ...(waCode ? { waStatus: 'pending', waCode } : {}),
             },
         });

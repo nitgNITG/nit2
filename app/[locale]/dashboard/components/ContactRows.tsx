@@ -254,9 +254,10 @@ function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange }: {
                     </div>
 
                     {/* Traffic source */}
-                    {(c.sourcePage || c.sourceRef || c.utmSource) && (
+                    {(c.sourcePage || c.landingPage || c.sourceRef || c.utmSource) && (
                         <div className='bg-purple-50 border border-purple-100 rounded-xl p-4 space-y-2'>
                             <p className='text-xs font-bold uppercase text-purple-400 mb-3 tracking-wider'>Traffic Source</p>
+                            <Row label='Landing' value={c.landingPage} />
                             <Row label='Page' value={c.sourcePage} />
                             <Row label='Referrer' value={c.sourceRef} />
                             <Row label='UTM Source' value={c.utmSource} />

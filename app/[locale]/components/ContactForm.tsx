@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react'
+import { browserStorage, leadSourceFields } from '@/lib/attribution';
 import { useForm } from 'react-hook-form'
 import ErrorMsg from './ErrorMsg';
 import toast from 'react-hot-toast';
@@ -33,27 +34,14 @@ function readWhatsappVerify(data: any): WhatsappVerify | null {
     return v.url.startsWith('https://wa.me/') ? { url: v.url, code: v.code } : null;
 }
 
-/** Capture UTM params + referrer from the browser */
+/** Lead source: the visit's landing touch (lib/attribution), read when the form mounts. */
 function useTrackingData() {
-    const [tracking, setTracking] = useState({
-        sourcePage: '',
-        sourceRef: '',
-        utmSource: '',
-        utmMedium: '',
-        utmCampaign: '',
+    const [tracking, setTracking] = useState<ReturnType<typeof leadSourceFields>>({
+        sourcePage: '', landingPage: '', sourceRef: '', utmSource: undefined, utmMedium: undefined, utmCampaign: undefined,
     });
-
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        setTracking({
-            sourcePage:  window.location.pathname,
-            sourceRef:   document.referrer ? new URL(document.referrer).hostname : 'direct',
-            utmSource:   params.get('utm_source')   ?? '',
-            utmMedium:   params.get('utm_medium')   ?? '',
-            utmCampaign: params.get('utm_campaign') ?? '',
-        });
+        setTracking(leadSourceFields(browserStorage(), window.location, document.referrer));
     }, []);
-
     return tracking;
 }
 
@@ -100,11 +88,7 @@ const ContactForm = ({ leadType = 'contact_submit' }: { leadType?: 'contact_subm
                 ...formData,
                 phone: resolvedDial ? `${resolvedDial}${formData.phone}` : formData.phone,
                 // tracking
-                sourcePage:  tracking.sourcePage,
-                sourceRef:   tracking.sourceRef,
-                utmSource:   tracking.utmSource   || undefined,
-                utmMedium:   tracking.utmMedium   || undefined,
-                utmCampaign: tracking.utmCampaign || undefined,
+                ...tracking,
                 locale, // language of the prefilled WhatsApp verification message
             };
             const { data } = await axios.post('/api/contact', payload);

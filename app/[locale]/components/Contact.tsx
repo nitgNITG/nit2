@@ -5,24 +5,30 @@ import { useTranslations } from 'next-intl'
 
 const Contact = () => {
     const t = useTranslations('contact');
-    const contacts = [
+    // Each number is a real link — callable / tappable, and counted by LeadClickTracker
+    // (tel: → phone_click, wa.me → whatsapp_click).
+    const NUMBERS = [
+        { e164: '+201091568240', label: '+20 109 156 8240' },
+        { e164: '+201149830855', label: '+20 114 983 0855' },
+    ]
+    const contacts: { id: string; icon: React.ReactNode; text: string; desc?: string; links?: { href: string; label: string }[] }[] = [
         {
-            id: 1,
+            id: 'phone',
             icon: <PhoneIcon />,
             text: t('item1'),
-            desc: "201091568240 - 201149830855",
+            links: NUMBERS.map((n) => ({ href: `tel:${n.e164}`, label: n.label })),
         },
         {
-            id: 1,
+            id: 'address',
             icon: <LocationIcon />,
             text: t('item3.title'),
             desc: t('item3.desc'),
         },
         {
-            id: 1,
+            id: 'whatsapp',
             icon: <WhatsappIcon />,
             text: t('item4'),
-            desc: "201091568240 - 201149830855",
+            links: NUMBERS.map((n) => ({ href: `https://wa.me/${n.e164.slice(1)}`, label: n.label })),
         },
     ]
     return (
@@ -45,8 +51,19 @@ const Contact = () => {
                                         <div className='' key={con.id}>
                                             <div className='flex justify-end items-center gap-5'>
                                                 <div>
-                                                    <h6 className='text-lg font-semibold'>{con.text}</h6>
-                                                    <h5 className='text-lg font-bold'>{con.desc}</h5>
+                                                    <p className='text-lg font-semibold'>{con.text}</p>
+                                                    {con.links ? (
+                                                        <p className='text-lg font-bold flex flex-wrap gap-x-3' dir='ltr'>
+                                                            {con.links.map((l) => (
+                                                                <a key={l.href} href={l.href} className='hover:text-[#1E7D67] underline-offset-4 hover:underline'
+                                                                    {...(l.href.startsWith('https') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                                                                    {l.label}
+                                                                </a>
+                                                            ))}
+                                                        </p>
+                                                    ) : (
+                                                        <p className='text-lg font-bold'>{con.desc}</p>
+                                                    )}
                                                 </div>
                                                 <div>
                                                     {con.icon}

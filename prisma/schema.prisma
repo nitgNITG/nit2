@@ -116,6 +116,7 @@ model Contact {
   pain                 String?
   // Traffic tracking
   sourcePage           String? // page where form was submitted (/contact | /moodle-lms | /)
+  landingPage          String? // first page of the visit (lib/attribution.ts) — where the lead really came in
   sourceRef            String? // document.referrer (e.g. google.com)
   utmSource            String? // ?utm_source=
   utmMedium            String? // ?utm_medium=

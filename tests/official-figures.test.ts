@@ -29,7 +29,7 @@ describe("official figures — 13+ years, 150+ projects", () => {
 
     it("stat counters labelled as years / projects show the official figures", () => {
         for (const [f, s] of src) {
-            for (const m of s.matchAll(/>(\d+)\+<\/div>\s*<div[^>]*>\{[^}]*\}/g)) {
+            for (const m of Array.from(s.matchAll(/>(\d+)\+<\/div>\s*<div[^>]*>\{[^}]*\}/g))) {
                 const label = m[0];
                 if (/سنة خبرة|Years? Experience/i.test(label)) expect(m[1], f).toBe("13");
                 if (/مشروع ناجح|Projects Delivered|Successful Projects/i.test(label)) expect(m[1], f).toBe("150");
