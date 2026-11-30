@@ -10,6 +10,7 @@ import SocialMedia from "./components/SocialMedia";
 import ChatWidgetLoader from "./components/ChatWidget/ChatWidgetLoader";
 import LeadClickTracker from "./components/LeadClickTracker";
 import GoogleAnalytics from "./components/GoogleAnalytics";
+import IsharatWidget from "./components/IsharatWidget";
 import { siteVerification } from "@/lib/seoIntegrations";
 
 const cairo = Cairo({ subsets: ["latin", "arabic"], display: "swap" });
@@ -63,7 +64,7 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-        <link rel="dns-prefetch" href="https://jswidget.isharat.net" />
+        <link rel="dns-prefetch" href="https://ish-test-jswidget.testingserver.diginovia.dev" />
         {/* hreflang — tell Google about AR/EN alternates */}
         <link rel="alternate" hrefLang="ar" href="https://www.nitg-eg.com/ar" />
         <link rel="alternate" hrefLang="en" href="https://www.nitg-eg.com/en" />
@@ -185,13 +186,7 @@ export default async function LocaleLayout({
         <Script id="cf-web-analytics" strategy="afterInteractive">
           {`(function(){var t={"www.nitg-eg.com":"f8f5ad5cf83e4318bad0b316fa3df080","nitg-eg.com":"f8f5ad5cf83e4318bad0b316fa3df080","dev.nitg-eg.com":"541e854387564348986adbd1e207de55"}[location.hostname];if(!t)return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",JSON.stringify({token:t}));document.body.appendChild(s);})();`}
         </Script>
-        <Script
-          strategy="afterInteractive"
-          id="IsharatJSWidget"
-          data-icon="bottom-20,right-20"
-          data-key="68f64ee820c34"
-          src="https://jswidget.isharat.net/script-dga-kfu-v1.3.js"
-        />
+        <IsharatWidget />
       </body>
     </html>
   );
