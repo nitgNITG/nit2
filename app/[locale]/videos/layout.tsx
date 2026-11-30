@@ -10,14 +10,14 @@ export async function generateMetadata({
     const isAr = locale === "ar";
     return {
         title: isAr
-            ? "معرض الفيديوهات | استعراض مشاريع وتطبيقات N.I.T"
+            ? "فيديوهات مشاريعنا: منصات Moodle وتطبيقات الجوال"
             : "Videos & Promos | N.I.T Apps & Software Showcase",
         description: isAr
             ? "شاهد بالفيديو عروضاً حية ومشاريع واقعية لمنصات Moodle وتطبيقات التجارة الإلكترونية والتوصيل وأنظمة الولاء التي طورتها شركة N.I.T."
             : "Watch real project promos, video walk-throughs, and live demos of Moodle LMS, eCommerce mobile apps, and enterprise systems by N.I.T.",
         alternates: localeAlternates(locale, "/videos"),
         openGraph: {
-            title: isAr ? "معرض الفيديوهات | N.I.T Egypt" : "Videos & Promos | N.I.T Egypt",
+            title: isAr ? "فيديوهات مشاريعنا وتطبيقاتنا | N.I.T Egypt" : "Videos & Promos | N.I.T Egypt",
             description: isAr
                 ? "عروض فيديو حية لمشاريعنا وتطبيقاتنا البرمجية في مصر والخليج"
                 : "Live video walk-throughs and promos of our software projects in Egypt and the Gulf.",
@@ -28,7 +28,7 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: isAr ? "معرض الفيديوهات | N.I.T Egypt" : "Videos Showcase | N.I.T Egypt",
+            title: isAr ? "فيديوهات مشاريعنا وتطبيقاتنا | N.I.T Egypt" : "Videos Showcase | N.I.T Egypt",
             description: isAr
                 ? "عروض فيديو حية لمشاريعنا وتطبيقاتنا البرمجية"
                 : "Live video walk-throughs and promos of our software projects.",
