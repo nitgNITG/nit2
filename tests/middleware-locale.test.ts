@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import middleware from "@/middleware";
+import middleware, { config } from "@/middleware";
 
 // The locale middleware decides where "/" sends a visitor, and remembers the
 // language they picked. Bug (ClickUp E4): the site always opened in Arabic —
@@ -63,5 +63,37 @@ describe("locale middleware — explicit locale URLs", () => {
     it("updates the remembered language when the visitor switches back to Arabic", () => {
         const res = visit("/ar", { cookie: "NEXT_LOCALE=en" });
         expect(res.cookies.get("NEXT_LOCALE")?.value).toBe("ar");
+    });
+});
+
+// GSC 2026-11-30 (ClickUp T4): /blog, /get-quote, /our-projects and six /our-services/*
+// URLs returned 404 — the matcher only covered "/" and "/(ar|en)/…", so a link without
+// the language prefix never reached the middleware. Now every page path does (and is sent
+// to the visitor's language); API routes, Next internals, uploads, the Isharat proxy and
+// files (robots.txt, sitemap.xml, llms.txt, the IndexNow key…) stay outside it.
+describe("locale middleware — paths without a language prefix", () => {
+    const matcher = config.matcher as string[];
+    const matches = (p: string) => matcher.some((m) => new RegExp(`^${m.replace(/:path\*/g, ".*")}$`).test(p));
+
+    it.each(["/blog", "/get-quote", "/our-projects", "/contact", "/our-services/ios-app", "/our-services/website-design"])(
+        "sends %s to the Arabic page by default, keeping the path", (p) => {
+            expect(matches(p)).toBe(true);
+            const res = visit(p);
+            expect(res.status).toBe(307);
+            expect(redirectPath(res)).toBe(`/ar${p}`);
+        });
+
+    it("sends an English browser to the English page", () => {
+        expect(redirectPath(visit("/blog", { acceptLanguage: "en-GB,en;q=0.9" }))).toBe("/en/blog");
+    });
+
+    it.each(["/api/contact", "/api/track", "/_next/static/chunks/main.js", "/uploads/articles/1.webp", "/isharat-api/x",
+             "/robots.txt", "/sitemap.xml", "/llms.txt", "/manifest.webmanifest", "/579544694d74b8675c216eaee375ebdb.txt", "/favicon.ico"])(
+        "leaves %s alone", (p) => {
+            expect(matches(p)).toBe(false);
+        });
+
+    it("still matches the localized pages and /", () => {
+        for (const p of ["/", "/ar", "/en/blog/some-article", "/ar/our-services/moodle-lms"]) expect(matches(p), p).toBe(true);
     });
 });
