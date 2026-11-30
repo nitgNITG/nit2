@@ -11,6 +11,7 @@ import ChatWidgetLoader from "./components/ChatWidget/ChatWidgetLoader";
 import LeadClickTracker from "./components/LeadClickTracker";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import IsharatWidget from "./components/IsharatWidget";
+import CookieConsent from "./components/CookieConsent";
 import { siteVerification } from "@/lib/seoIntegrations";
 
 const cairo = Cairo({ subsets: ["latin", "arabic"], display: "swap" });
@@ -194,6 +195,7 @@ export default async function LocaleLayout({
           {`(function(){var t={"www.nitg-eg.com":"f8f5ad5cf83e4318bad0b316fa3df080","nitg-eg.com":"f8f5ad5cf83e4318bad0b316fa3df080","dev.nitg-eg.com":"541e854387564348986adbd1e207de55"}[location.hostname];if(!t)return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",JSON.stringify({token:t}));document.body.appendChild(s);})();`}
         </Script>
         <IsharatWidget />
+        <CookieConsent />
       </body>
     </html>
   );

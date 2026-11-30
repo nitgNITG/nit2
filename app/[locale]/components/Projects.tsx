@@ -53,7 +53,7 @@ const Projects = () => {
                                         </div>
                                         {/* Text */}
                                         <div className='px-5 py-4'>
-                                            <h5 className='font-bold text-base uppercase line-clamp-1 mb-2'>{title}</h5>
+                                            <h3 className='font-bold text-base uppercase line-clamp-1 mb-2'>{title}</h3>
                                             <p
                                                 dir={locale === 'ar' ? 'rtl' : 'ltr'}
                                                 className='text-gray-500 text-sm text-justify line-clamp-3'

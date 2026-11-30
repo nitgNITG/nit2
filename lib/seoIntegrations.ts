@@ -1,3 +1,4 @@
+import { STORED_CONSENT_SNIPPET } from "@/lib/cookieConsent";
 // Search-console verification and Google Analytics 4 — all env-driven and inert
 // when the variable is empty (no tag, no script). See .env.example for where each
 // value comes from.
@@ -41,7 +42,8 @@ export const CONSENT_DENIED_REGIONS = [
  * Inline gtag bootstrap: Consent Mode v2 defaults, then config. Must run before
  * gtag.js processes the dataLayer (it does — both only push onto it).
  * UK/EEA/CH: everything denied (cookieless pings only). Elsewhere: analytics
- * granted, all ad signals denied. No cookie banner, so nothing ever upgrades it.
+ * granted, all ad signals denied. A stored "granted" from the UK/EU cookie banner
+ * (lib/cookieConsent.ts) is re-applied right after the defaults on every visit.
  */
 export function gaBootstrapScript(id: string): string {
     const denied = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
@@ -53,6 +55,7 @@ export function gaBootstrapScript(id: string): string {
         "window.gtag=gtag;",
         `gtag('consent','default',${JSON.stringify(regional)});`,
         `gtag('consent','default',${JSON.stringify(rest)});`,
+        STORED_CONSENT_SNIPPET,
         "gtag('js',new Date());",
         `gtag('config',${JSON.stringify(id)});`,
     ].join("\n");

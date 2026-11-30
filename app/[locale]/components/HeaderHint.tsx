@@ -31,9 +31,9 @@ const HeaderHint = () => {
                         )}>
                             <div>{hint.icon}</div>
                             <div className='text-center'>
-                                <h4 className='text-lg md:text-2xl font-bold'>
+                                <p className='text-lg md:text-2xl font-bold'>
                                     {hint.value}
-                                </h4>
+                                </p>
                                 <span className='font-medium'>{hint.text}</span>
                             </div>
                         </div>

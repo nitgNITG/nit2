@@ -1,4 +1,5 @@
 import React from 'react'
+import CookieSettingsLink from './CookieSettingsLink'
 import img from '../../assets/footer_logo.webp'
 import Image from 'next/image'
 import LocaleLink from './LocaleLink'
@@ -101,12 +102,15 @@ const Footer = () => {
             <div className='border-t border-white/10'>
                 <div className='p-container py-6 flex flex-col sm:flex-row items-center justify-between gap-2'>
                     <span className='text-sm text-white/50'>{t('rights')}</span>
-                    <a
-                        href={`/${locale}/privacy-policy`}
-                        className='text-sm text-white/60 hover:text-white/80 transition-colors'
-                    >
-                        {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
-                    </a>
+                    <div className='flex items-center gap-4'>
+                        <a
+                            href={`/${locale}/privacy-policy`}
+                            className='text-sm text-white/60 hover:text-white/80 transition-colors'
+                        >
+                            {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
+                        </a>
+                        <CookieSettingsLink isAr={isAr} className='text-sm text-white/60 hover:text-white/80 transition-colors' />
+                    </div>
                 </div>
             </div>
         </footer>

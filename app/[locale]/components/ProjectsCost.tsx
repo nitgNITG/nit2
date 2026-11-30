@@ -23,15 +23,15 @@ const ProjectsCost = () => {
                 <div className='flex flex-col-reverse lg:grid grid-cols-12 gap-10'>
                     <div className='col-span-12 lg:col-span-6 flex items-center'>
                         <div>
-                            <h5 className='text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold !leading-loose mb-5'>
+                            <h4 className='text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold !leading-loose mb-5'>
                                 {t('more.item1')}
-                            </h5>
-                            <h6 className='sm:text-lg md:text-xl lg:text-xl font-bold !leading-loose mb-3'>
+                            </h4>
+                            <p className='sm:text-lg md:text-xl lg:text-xl font-bold !leading-loose mb-3'>
                                 {t('more.item2')}
-                            </h6>
-                            <h6 className='sm:text-lg md:text-xl lg:text-xl font-bold !leading-loose'>
+                            </p>
+                            <p className='sm:text-lg md:text-xl lg:text-xl font-bold !leading-loose'>
                                 {t('more.item3')}
-                            </h6>
+                            </p>
                             <p dir={isAr ? 'rtl' : 'ltr'} className='md:text-lg font-semibold mt-5 text-justify'>
                                 {t('more.desc')}
                             </p>
