@@ -13,14 +13,14 @@ export async function generateMetadata({
             ? "مشاريعنا | منصات Moodle والتجارة الإلكترونية | NIT"
             : "Our Projects | Moodle LMS & eCommerce Apps",
         description: isAr
-            ? "شاهد أعمال الشركة الوطنية لهندسة البرمجيات: منصات Moodle التعليمية، تطبيقات التجارة الإلكترونية على Google Play وApp Store. خبرة 12+ سنة وأكثر من 100 مشروع ناجح."
-            : "Explore N.I.T Egypt's portfolio: live Moodle LMS platforms, eCommerce apps on Google Play & App Store, custom software solutions for Egypt and Gulf markets. 12+ years, 100+ projects.",
+            ? "شاهد أعمال الشركة الوطنية لهندسة البرمجيات: منصات Moodle التعليمية، تطبيقات التجارة الإلكترونية على Google Play وApp Store. خبرة 13+ سنة وأكثر من 150 مشروعاً ناجحاً."
+            : "Explore N.I.T Egypt's portfolio: live Moodle LMS platforms, eCommerce apps on Google Play & App Store, custom software solutions for Egypt and Gulf markets. 13+ years, 150+ projects.",
         alternates: localeAlternates(locale, "/our-projects"),
         openGraph: {
             title: isAr ? "مشاريعنا | الشركة الوطنية NIT" : "Our Projects | Moodle LMS & eCommerce Apps | N.I.T Egypt",
             description: isAr
-                ? "منصات Moodle وتطبيقات التجارة الإلكترونية — 100+ مشروع ناجح لمصر والخليج"
-                : "Live Moodle LMS platforms & eCommerce apps built for Egypt and Gulf clients. 100+ projects.",
+                ? "منصات Moodle وتطبيقات التجارة الإلكترونية — 150+ مشروع ناجح لمصر والخليج"
+                : "Live Moodle LMS platforms & eCommerce apps built for Egypt and Gulf clients. 150+ projects.",
             url: `https://www.nitg-eg.com/${locale}/our-projects`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -29,7 +29,7 @@ export async function generateMetadata({
         twitter: {
             card: "summary_large_image",
             title: "Our Projects | N.I.T Egypt — Moodle LMS & eCommerce",
-            description: "Live Moodle platforms & eCommerce apps built by N.I.T Egypt. 100+ projects, 12+ years experience.",
+            description: "Live Moodle platforms & eCommerce apps built by N.I.T Egypt. 150+ projects, 13+ years experience.",
         },
     };
 }

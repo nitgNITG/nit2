@@ -21,7 +21,7 @@ const GetQuotePage = ({ params: { locale } }: { params: { locale: string } }) =>
     ];
 
     const stats = [
-        { num: '12+', label: t('stat1') },
+        { num: '13+', label: t('stat1') },
         { num: '150+', label: t('stat2') },
         { num: '24h', label: t('stat3') },
         { num: '100%', label: t('stat4') },

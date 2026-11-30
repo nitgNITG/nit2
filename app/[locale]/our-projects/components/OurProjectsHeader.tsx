@@ -68,12 +68,12 @@ const OurProjectsHeader = ({ withFeatured = false }: { withFeatured?: boolean })
 
                         <div className='flex flex-wrap gap-8 justify-center pt-2'>
                             <div className='text-center'>
-                                <div className='text-lg md:text-xl 2xl:text-2xl font-bold drop-shadow' style={{ color: '#00FFCD' }}>100+</div>
+                                <div className='text-lg md:text-xl 2xl:text-2xl font-bold drop-shadow' style={{ color: '#00FFCD' }}>150+</div>
                                 <div className='text-white/70 text-sm'>{locale === 'ar' ? 'مشروع ناجح' : 'Successful Projects'}</div>
                             </div>
                             <div className='w-px bg-white/20 self-stretch' />
                             <div className='text-center'>
-                                <div className='text-lg md:text-xl 2xl:text-2xl font-bold drop-shadow' style={{ color: '#00FFCD' }}>15+</div>
+                                <div className='text-lg md:text-xl 2xl:text-2xl font-bold drop-shadow' style={{ color: '#00FFCD' }}>13+</div>
                                 <div className='text-white/70 text-sm'>{locale === 'ar' ? 'سنة خبرة' : 'Years Experience'}</div>
                             </div>
                             <div className='w-px bg-white/20 self-stretch' />
