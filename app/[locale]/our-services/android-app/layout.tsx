@@ -16,8 +16,8 @@ export async function generateMetadata({
             : "Custom Android app development in Egypt & the Gulf. Flutter apps published on Google Play, with Material Design UI, full Arabic support and high performance.",
         alternates: localeAlternates(locale, "/our-services/android-app"),
         openGraph: {
-            title: "Android App Development | N.I.T Egypt",
-            description: "Android apps on Google Play — built with Flutter, Material Design, made in Egypt since 2013.",
+            title: isAr ? "شركة تطوير تطبيقات الأندرويد | N.I.T Egypt" : "Android App Development | N.I.T Egypt",
+            description: isAr ? "تطوير وبرمجة تطبيقات الأندرويد في مصر والخليج. تطبيقات بـ Flutter منشورة على Google Play، بواجهات Material Design ودعم عربي كامل وأداء عالٍ." : "Android apps on Google Play — built with Flutter, Material Design, made in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/android-app`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -25,8 +25,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "Android App Development | N.I.T Egypt",
-            description: "Android apps on Google Play built with Flutter — made in Egypt since 2013.",
+            title: isAr ? "شركة تطوير تطبيقات الأندرويد | N.I.T Egypt" : "Android App Development | N.I.T Egypt",
+            description: isAr ? "تطوير وبرمجة تطبيقات الأندرويد في مصر والخليج. تطبيقات بـ Flutter منشورة على Google Play، بواجهات Material Design ودعم عربي كامل وأداء عالٍ." : "Android apps on Google Play built with Flutter — made in Egypt since 2013.",
         },
     };
 }

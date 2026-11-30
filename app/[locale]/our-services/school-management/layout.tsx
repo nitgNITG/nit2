@@ -17,7 +17,7 @@ export async function generateMetadata({
         alternates: localeAlternates(locale, "/our-services/school-management"),
         openGraph: {
             title: isAr ? "نظام إدارة المدارس | N.I.T Egypt" : "School Management System | N.I.T Egypt",
-            description: "Custom school management systems with student records, fees, grades and a parent app — built in Egypt since 2013.",
+            description: isAr ? "تطوير نظام إدارة مدارس متكامل للمدارس والحضانات في مصر والخليج. معلومات الطلاب، الحضور، الجداول، الدرجات، الرسوم والمدفوعات الإلكترونية، وتطبيق لأولياء الأمور والمعلمين." : "Custom school management systems with student records, fees, grades and a parent app — built in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/school-management`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",

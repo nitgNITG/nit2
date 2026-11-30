@@ -16,8 +16,8 @@ export async function generateMetadata({
             : "Custom delivery app development in Egypt & the Gulf — like Mrsool, HungerStation & Jahez. Customer & driver apps, live GPS tracking, payment gateways and a full admin dashboard.",
         alternates: localeAlternates(locale, "/our-services/delivery-app"),
         openGraph: {
-            title: "Delivery App Development | N.I.T Egypt",
-            description: "On-demand delivery apps like Mrsool, HungerStation & Jahez — customer & driver apps, live tracking and admin dashboard. Built in Egypt since 2013.",
+            title: isAr ? "تطوير تطبيقات التوصيل وطلب الطعام | N.I.T Egypt" : "Delivery App Development | N.I.T Egypt",
+            description: isAr ? "تطوير تطبيقات توصيل طلبات في مصر والخليج — مثل مرسول وهنقرستيشن وجاهز. تطبيق عميل وسائق، تتبع مباشر بالخريطة، بوابات دفع، ولوحة تحكم متكاملة." : "On-demand delivery apps like Mrsool, HungerStation & Jahez — customer & driver apps, live tracking and admin dashboard. Built in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/delivery-app`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -25,8 +25,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "Delivery App Development | N.I.T Egypt",
-            description: "Customer & driver delivery apps with live GPS tracking — built in Egypt since 2013.",
+            title: isAr ? "تطوير تطبيقات التوصيل وطلب الطعام | N.I.T Egypt" : "Delivery App Development | N.I.T Egypt",
+            description: isAr ? "تطوير تطبيقات توصيل طلبات في مصر والخليج — مثل مرسول وهنقرستيشن وجاهز. تطبيق عميل وسائق، تتبع مباشر بالخريطة، بوابات دفع، ولوحة تحكم متكاملة." : "Customer & driver delivery apps with live GPS tracking — built in Egypt since 2013.",
         },
     };
 }

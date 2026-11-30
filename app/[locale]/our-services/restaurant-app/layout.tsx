@@ -16,8 +16,8 @@ export async function generateMetadata({
             : "Restaurant app development in Egypt & the Gulf — your own-brand ordering & delivery app, digital menu, POS, and a multi-branch restaurant management system.",
         alternates: localeAlternates(locale, "/our-services/restaurant-app"),
         openGraph: {
-            title: "Restaurant App Development | N.I.T Egypt",
-            description: "Own-brand restaurant ordering & delivery apps with digital menus, POS and multi-branch management. Built in Egypt since 2013.",
+            title: isAr ? "تطوير تطبيقات المطاعم ونظام إدارة المطعم | N.I.T Egypt" : "Restaurant App Development | N.I.T Egypt",
+            description: isAr ? "تصميم تطبيق مطعم في مصر والخليج — تطبيق طلب ودليفري باسم مطعمك، قائمة رقمية، نقاط بيع POS، ونظام إدارة مطاعم متعدد الفروع." : "Own-brand restaurant ordering & delivery apps with digital menus, POS and multi-branch management. Built in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/restaurant-app`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -25,8 +25,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "Restaurant App Development | N.I.T Egypt",
-            description: "Branded restaurant ordering, delivery & POS apps — built in Egypt since 2013.",
+            title: isAr ? "تطوير تطبيقات المطاعم ونظام إدارة المطعم | N.I.T Egypt" : "Restaurant App Development | N.I.T Egypt",
+            description: isAr ? "تصميم تطبيق مطعم في مصر والخليج — تطبيق طلب ودليفري باسم مطعمك، قائمة رقمية، نقاط بيع POS، ونظام إدارة مطاعم متعدد الفروع." : "Branded restaurant ordering, delivery & POS apps — built in Egypt since 2013.",
         },
     };
 }

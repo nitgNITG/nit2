@@ -16,8 +16,8 @@ export async function generateMetadata({
             : "Custom iPhone app development in Egypt & the Gulf. iOS apps built with Flutter published on the App Store, following Apple HIG with Apple Pay & push notifications.",
         alternates: localeAlternates(locale, "/our-services/ios-app"),
         openGraph: {
-            title: "iPhone (iOS) App Development | N.I.T Egypt",
-            description: "iOS apps on the App Store — built with Flutter, Apple HIG, made in Egypt since 2013.",
+            title: isAr ? "شركة تطوير تطبيقات الآيفون iOS | N.I.T Egypt" : "iPhone (iOS) App Development | N.I.T Egypt",
+            description: isAr ? "تطوير وبرمجة تطبيقات الآيفون في مصر والخليج. تطبيقات iOS بـ Flutter منشورة على App Store، وفق معايير Apple وتكامل Apple Pay والإشعارات." : "iOS apps on the App Store — built with Flutter, Apple HIG, made in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/ios-app`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -25,8 +25,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "iPhone (iOS) App Development | N.I.T Egypt",
-            description: "iOS apps on the App Store built with Flutter — made in Egypt since 2013.",
+            title: isAr ? "شركة تطوير تطبيقات الآيفون iOS | N.I.T Egypt" : "iPhone (iOS) App Development | N.I.T Egypt",
+            description: isAr ? "تطوير وبرمجة تطبيقات الآيفون في مصر والخليج. تطبيقات iOS بـ Flutter منشورة على App Store، وفق معايير Apple وتكامل Apple Pay والإشعارات." : "iOS apps on the App Store built with Flutter — made in Egypt since 2013.",
         },
     };
 }

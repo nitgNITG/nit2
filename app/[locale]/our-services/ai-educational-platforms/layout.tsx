@@ -17,7 +17,7 @@ export async function generateMetadata({
         alternates: localeAlternates(locale, "/our-services/ai-educational-platforms"),
         openGraph: {
             title: isAr ? "منصات تعليم بالذكاء الاصطناعي | N.I.T Egypt" : "AI Educational Platforms | N.I.T Egypt",
-            description: "Next-gen AI educational platforms with smart learning paths and virtual assistants — built in Egypt.",
+            description: isAr ? "تطوير منصات تعليمية تعتمد على الذكاء الاصطناعي في مصر والخليج. توفير مسارات تعلم ذكية، تحليل أداء الطلاب ومساعدين افتراضيين للتعليم." : "Next-gen AI educational platforms with smart learning paths and virtual assistants — built in Egypt.",
             url: `https://www.nitg-eg.com/${locale}/our-services/ai-educational-platforms`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",

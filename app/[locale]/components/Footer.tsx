@@ -103,7 +103,7 @@ const Footer = () => {
                     <span className='text-sm text-white/50'>{t('rights')}</span>
                     <a
                         href={`/${locale}/privacy-policy`}
-                        className='text-sm text-white/40 hover:text-white/70 transition-colors'
+                        className='text-sm text-white/60 hover:text-white/80 transition-colors'
                     >
                         {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
                     </a>

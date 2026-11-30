@@ -16,8 +16,8 @@ export async function generateMetadata({
             : "Custom eCommerce app development in Egypt. Native iOS & Android shopping apps on Google Play & App Store. Multivendor marketplaces, Fawry/PayMob/Stripe payment integration, POS systems.",
         alternates: localeAlternates(locale, "/our-services/ecommerce-app"),
         openGraph: {
-            title: "eCommerce App Development | N.I.T Egypt",
-            description: "Live eCommerce apps on Google Play & App Store. Multivendor, single-store, POS and payment gateway solutions built in Egypt since 2013.",
+            title: isAr ? "شركة تصميم متجر إلكتروني وتطبيق تجارة إلكترونية | N.I.T Egypt" : "eCommerce App Development | N.I.T Egypt",
+            description: isAr ? "تطوير تطبيقات التجارة الإلكترونية في مصر والخليج. تطبيقات iOS وAndroid على Google Play وApp Store. متاجر متعددة البائعين، تكامل فوري وباي موب وسترايب، أنظمة نقاط البيع." : "Live eCommerce apps on Google Play & App Store. Multivendor, single-store, POS and payment gateway solutions built in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/ecommerce-app`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -25,8 +25,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "eCommerce App Development | N.I.T Egypt",
-            description: "iOS & Android eCommerce apps with Fawry, PayMob & Stripe — built in Egypt since 2013.",
+            title: isAr ? "شركة تصميم متجر إلكتروني وتطبيق تجارة إلكترونية | N.I.T Egypt" : "eCommerce App Development | N.I.T Egypt",
+            description: isAr ? "تطوير تطبيقات التجارة الإلكترونية في مصر والخليج. تطبيقات iOS وAndroid على Google Play وApp Store. متاجر متعددة البائعين، تكامل فوري وباي موب وسترايب، أنظمة نقاط البيع." : "iOS & Android eCommerce apps with Fawry, PayMob & Stripe — built in Egypt since 2013.",
         },
     };
 }

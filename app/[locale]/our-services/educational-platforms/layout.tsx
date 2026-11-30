@@ -17,7 +17,7 @@ export async function generateMetadata({
         alternates: localeAlternates(locale, "/our-services/educational-platforms"),
         openGraph: {
             title: isAr ? "تطوير منصات تعليمية احترافية | N.I.T Egypt" : "Educational Platform Development | N.I.T Egypt",
-            description: "Custom LMS & educational platforms for universities, schools & enterprises — built in Egypt since 2013.",
+            description: isAr ? "تطوير منصات تعليمية مخصصة للجامعات والمدارس والمؤسسات في مصر والخليج. أنظمة إدارة التعلم LMS، بث مباشر، اختبارات إلكترونية وشهادات." : "Custom LMS & educational platforms for universities, schools & enterprises — built in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/educational-platforms`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",

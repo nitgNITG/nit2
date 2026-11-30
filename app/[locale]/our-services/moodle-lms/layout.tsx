@@ -14,8 +14,8 @@ export async function generateMetadata({
             : "Custom Moodle LMS development in Egypt and Gulf countries since 2013. Universities, schools & corporate training platforms with Arabic RTL support, mobile apps, and managed hosting.",
         alternates: localeAlternates(locale, "/our-services/moodle-lms"),
         openGraph: {
-            title: "Moodle LMS Development | N.I.T Egypt",
-            description: "Expert Moodle LMS development since 2013. Live platforms for universities, schools & enterprises in Egypt and the Gulf. Arabic RTL, mobile apps, managed hosting.",
+            title: isAr ? "إنشاء منصة تعليمية Moodle في مصر والخليج | N.I.T Egypt" : "Moodle LMS Development | N.I.T Egypt",
+            description: isAr ? "تطوير منصات Moodle التعليمية في مصر والخليج منذ 2013. منصات مخصصة للجامعات والمدارس والشركات مع دعم اللغة العربية RTL وتطبيقات الجوال والاستضافة المُدارة." : "Expert Moodle LMS development since 2013. Live platforms for universities, schools & enterprises in Egypt and the Gulf. Arabic RTL, mobile apps, managed hosting.",
             url: `https://www.nitg-eg.com/${locale}/our-services/moodle-lms`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -23,8 +23,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "Moodle LMS Development | N.I.T Egypt",
-            description: "Custom Moodle platforms for Egypt & Gulf — Arabic RTL, mobile apps, 50+ live deployments.",
+            title: isAr ? "إنشاء منصة تعليمية Moodle في مصر والخليج | N.I.T Egypt" : "Moodle LMS Development | N.I.T Egypt",
+            description: isAr ? "تطوير منصات Moodle التعليمية في مصر والخليج منذ 2013. منصات مخصصة للجامعات والمدارس والشركات مع دعم اللغة العربية RTL وتطبيقات الجوال والاستضافة المُدارة." : "Custom Moodle platforms for Egypt & Gulf — Arabic RTL, mobile apps, 50+ live deployments.",
         },
     };
 }
