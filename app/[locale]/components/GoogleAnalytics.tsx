@@ -22,10 +22,10 @@ export default function GoogleAnalytics({ measurementId }: { measurementId?: str
     if (!id || isPrivate) return null;
     return (
         <>
-            <Script id="ga4-consent-config" strategy="afterInteractive">
+            <Script id="ga4-consent-config" strategy="lazyOnload">
                 {gaBootstrapScript(id)}
             </Script>
-            <Script id="ga4-gtag" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
+            <Script id="ga4-gtag" strategy="lazyOnload" src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
         </>
     );
 }

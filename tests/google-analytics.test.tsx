@@ -25,14 +25,17 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("GoogleAnalytics", () => {
-    it("loads gtag.js after hydration with the consent defaults and config first", () => {
+    // Lighthouse 2026-11-30: gtag.js cost ~0.9 s of main-thread time on mobile, delaying
+    // the hero (LCP). It now loads after the page's load event (lazyOnload) — the consent
+    // defaults still run before the library, in the same order.
+    it("loads gtag.js after the page has loaded, with the consent defaults and config first", () => {
         render(<GoogleAnalytics measurementId="G-ABC123XYZ" />);
         const [boot, lib] = scripts();
         expect(boot.id).toBe("ga4-consent-config");
-        expect(boot.dataset.strategy).toBe("afterInteractive");
+        expect(boot.dataset.strategy).toBe("lazyOnload");
         expect(boot.textContent).toContain("gtag('config',\"G-ABC123XYZ\")");
         expect(lib.dataset.src).toBe("https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ");
-        expect(lib.dataset.strategy).toBe("afterInteractive");
+        expect(lib.dataset.strategy).toBe("lazyOnload");
         expect(gaDisabled("G-ABC123XYZ")).toBe(false);
     });
 

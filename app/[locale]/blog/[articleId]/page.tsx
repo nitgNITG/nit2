@@ -8,6 +8,10 @@ import { articleJsonLd, isThinArticle, stripRichText } from '@/lib/blog'
 import { getArticle } from './getArticle'
 import { localeAlternates } from '@/lib/seo/alternates'
 
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
 // ── Dynamic metadata is handled by layout.tsx ─────────────────────────────
 // (kept here as a no-op stub so the route doesn't lose metadata if layout fails)
 export async function generateMetadata(
@@ -51,6 +55,7 @@ export async function generateMetadata(
 export default async function ArticlePage(
     { params }: { params: { articleId: string; locale: string } }
 ) {
+    unstable_setRequestLocale(params.locale);
     const article = await getArticle(params.articleId)
     if (!article) notFound()
 

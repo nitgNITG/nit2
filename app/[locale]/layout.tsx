@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, unstable_setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
 import "./globals.css";
@@ -50,6 +50,10 @@ export const metadata: Metadata = {
   verification: siteVerification(),
 };
 
+export function generateStaticParams() {
+  return [{ locale: "ar" }, { locale: "en" }];
+}
+
 export default async function LocaleLayout({
   children,
   params: { locale },
@@ -57,6 +61,9 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: { locale: string };
 }) {
+  // Lets every public page render statically (next-intl 3 reads the locale from the
+  // request otherwise, which forces each page to render per request).
+  unstable_setRequestLocale(locale);
   const messages = await getMessages();
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>

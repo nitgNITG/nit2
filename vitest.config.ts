@@ -14,6 +14,7 @@ export default defineConfig({
         // Component tests (*.test.tsx) opt into jsdom with a `// @vitest-environment jsdom` header.
         include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
         globals: true,
+        setupFiles: ["tests/setup/next-intl-server.ts"],
         // On CI also emit machine-readable reports (uploaded as an artifact by
         // ci.yml); locally keep just the readable console output.
         reporters: process.env.CI ? ["default", "junit", "json"] : ["default"],

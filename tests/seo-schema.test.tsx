@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-vi.mock("next-intl/server", () => ({ getMessages: async () => ({}) }));
+vi.mock("next-intl/server", () => ({ getMessages: async () => ({}), unstable_setRequestLocale: () => {} }));
 vi.mock("next-intl", () => ({ NextIntlClientProvider: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("next/font/google", () => ({ Cairo: () => ({ className: "cairo" }) }));
 vi.mock("@/app/[locale]/components/SocialMedia", () => ({ default: () => null }));

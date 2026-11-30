@@ -15,7 +15,12 @@ import EduMarkets from './components/EduMarkets'
 import EduProcess from './components/EduProcess'
 import EduPricing from './components/EduPricing'
 
-export default function EducationalPlatformsPage() {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+export default function EducationalPlatformsPage({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
     return (
         <div className='overflow-y-hidden'>
             <FAQSchema page="edu" />

@@ -11,6 +11,10 @@ import HomepageServices from "./components/HomepageServices";
 import ScrollReveal from "./components/ScrollReveal";
 import { localeAlternates } from "@/lib/seo/alternates";
 
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
 // Lazy-load heavy below-the-fold client components to reduce initial JS bundle
 const Sponsors = dynamic(() => import("./components/Sponsors"), { ssr: false });
 const Experience = dynamic(() => import("./components/Experience"));
@@ -43,7 +47,8 @@ export async function generateMetadata({ params: { locale } }: { params: { local
   };
 }
 
-export default function Home() {
+export default function Home({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
   return (
     <div className="overflow-y-hidden">
       <FAQSchema page="home" />

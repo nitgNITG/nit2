@@ -8,7 +8,12 @@ import WhoUsCards from './components/WhoUsCards'
 import BreadcrumbsJsonLd from '../components/BreadcrumbsJsonLd'
 import ScrollReveal from '../components/ScrollReveal'
 
-const page = () => {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+const page = ({ params: { locale } }: { params: { locale: string } }) => {
+    unstable_setRequestLocale(locale);
     return (
         <div>
             <BreadcrumbsJsonLd items={[{ path: 'who-us', ar: 'من نحن', en: 'About Us' }]} />

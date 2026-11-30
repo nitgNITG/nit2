@@ -15,7 +15,12 @@ import SchoolMarkets from './components/SchoolMarkets'
 import SchoolProcess from './components/SchoolProcess'
 import SchoolPricing from './components/SchoolPricing'
 
-export default function SchoolManagementPage() {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+export default function SchoolManagementPage({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
     return (
         <div className='overflow-y-hidden'>
             <FAQSchema page="school" />
