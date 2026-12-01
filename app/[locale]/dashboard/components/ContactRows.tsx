@@ -155,11 +155,13 @@ function SortTh({
 
 // ── Contact Detail Modal ─────────────────────────────────────────────────────
 
-function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange }: {
+function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange, onDelete }: {
     contact: any;
     onClose: () => void;
     onStatusChange: (id: string, status: string) => void;
     onNotesChange: (id: string, notes: string) => void;
+    /** Delete an irrelevant lead from the window itself (asks to confirm first). */
+    onDelete: (id: string) => void;
 }) {
     const [notes, setNotes] = useState(c.notes ?? '');
     const [savingNotes, setSavingNotes] = useState(false);
@@ -201,7 +203,8 @@ function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange }: {
             style={{ background: 'rgba(0,0,0,0.55)' }}
             onClick={e => { if (e.target === e.currentTarget) onClose(); }}
         >
-            <div className='bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto'>
+            <div role='dialog' aria-modal='true' aria-label={`Lead: ${c.name ?? ''}`}
+                className='bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto'>
 
                 {/* Header */}
                 <div className='flex items-start justify-between p-6 border-b sticky top-0 bg-white z-10'>
@@ -356,6 +359,17 @@ function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange }: {
                             className='mt-2 bg-gradient-to-r from-[#1E7D67] to-[#0B2923] text-[#00FFB2] text-xs font-bold px-4 py-2 rounded-lg disabled:opacity-50'
                         >
                             {savingNotes ? 'Saving…' : 'Save Notes'}
+                        </button>
+                    </div>
+
+                    {/* Delete — for calls that aren't relevant */}
+                    <div className='pt-4 border-t flex justify-end'>
+                        <button
+                            type='button'
+                            onClick={() => onDelete(c.id)}
+                            className='text-red-600 border border-red-200 hover:bg-red-50 text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                        >
+                            🗑 Delete lead
                         </button>
                     </div>
                 </div>
@@ -602,6 +616,7 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                     onClose={() => setSelectedContact(null)}
                     onStatusChange={updateStatus}
                     onNotesChange={updateNotes}
+                    onDelete={deleteContact}
                 />
             )}
 
