@@ -67,12 +67,25 @@ export default async function LocaleLayout({
   unstable_setRequestLocale(locale);
   const messages = await getMessages();
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+    // suppressHydrationWarning: the accessibility widget below marks <html> with the
+    // visitor's saved choices (data-nit-a11y) before React hydrates.
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://ish-test-jswidget.testingserver.diginovia.dev" />
+        {/* Our accessibility widget (public/widgets/a11y.js, docs/A11Y_WIDGET.md), the same
+            line every N.I.T site uses. It stands beside Isharat's button (bottom-left) and
+            follows it; data-offset is where it waits until Isharat loads. */}
+        <script
+          src="/widgets/a11y.js"
+          defer
+          data-beside="#isharat-widget-trigger-button"
+          data-side="left"
+          data-offset="96"
+          data-credit="off"
+        />
         {/* hreflang comes from each page's metadata `alternates.languages` — a site-wide
             pair here would tell crawlers every page's alternate is the home page. */}
       </head>

@@ -268,6 +268,16 @@ describe("language, placement and embedding", () => {
         expect(q(".foot")).toBeNull();
     });
 
+    it("shows its button once the HTML is parsed, without waiting for a slow window load", () => {
+        const ready = vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+        boot({ saved: { bold: 1 } });
+        expect(tokens()).toContain("bold"); // choices already on the page
+        expect(document.getElementById("nit-a11y-host")).toBeNull();
+        ready.mockReturnValue("interactive");
+        document.dispatchEvent(new Event("DOMContentLoaded"));
+        expect(document.getElementById("nit-a11y-host")?.isConnected).toBe(true);
+    });
+
     it("loading the script twice keeps a single widget", () => {
         boot();
         (0, eval)(CODE);
@@ -292,5 +302,72 @@ describe("language, placement and embedding", () => {
         expect(tokens()).toEqual([]);
         expect(win.NitA11y).toBeUndefined();
         expect(saved()).toMatchObject({ bold: 1 });
+    });
+});
+
+describe("data-beside: next to another floating button (Isharat on nitg-eg.com)", () => {
+    // jsdom has no layout; the other button reports where a browser would draw it.
+    function otherButton(rect: { left: number; bottom: number; size: number }) {
+        const b = document.createElement("button");
+        b.id = "isharat-widget-trigger-button";
+        let r = rect;
+        b.getBoundingClientRect = () =>
+            ({ left: r.left, right: r.left + r.size, top: r.bottom - r.size, bottom: r.bottom, width: r.size, height: r.size }) as DOMRect;
+        return { el: b, move(next: typeof rect) { r = next; b.setAttribute("style", `left:${next.left}px`); } };
+    }
+    const host = () => document.getElementById("nit-a11y-host")!;
+    const css = (name: string) => host().style.getPropertyValue(name);
+    const attrs = { beside: "#isharat-widget-trigger-button", side: "left", offset: "96" };
+
+    it("stands to the right of a bottom-left button, on its row, never on top of it", () => {
+        const H = window.innerHeight;
+        const other = otherButton({ left: 20, bottom: H - 20, size: 36 });
+        // The other widget is already there when ours mounts.
+        boot({ attrs });
+        document.body.appendChild(other.el);
+        return tick().then(() => {
+            expect(css("--x")).toBe("68px"); // 20 + 36 + 12 gap
+            expect(css("--s")).toBe("44px"); // a 36 px button → ours at the 44 px touch minimum
+            expect(css("--b")).toBe("16px"); // centred on the other button's row
+            expect(q(".w").classList.contains("left")).toBe(true);
+        });
+    });
+
+    it("waits at data-offset until the other button loads, then moves beside it", async () => {
+        const H = window.innerHeight;
+        boot({ attrs });
+        expect(css("--x")).toBe("96px");
+        expect(css("--s")).toBe("");
+        document.body.appendChild(otherButton({ left: 20, bottom: H - 20, size: 64 }).el);
+        await tick();
+        expect(css("--x")).toBe("96px"); // 20 + 64 + 12
+        expect(css("--s")).toBe("64px");
+        expect(css("--b")).toBe("20px");
+    });
+
+    it("follows the other button when it is dragged, and goes to its left on the right half", async () => {
+        const W = window.innerWidth, H = window.innerHeight;
+        const other = otherButton({ left: 20, bottom: H - 20, size: 48 });
+        boot({ attrs });
+        document.body.appendChild(other.el);
+        await tick();
+        other.move({ left: W - 68, bottom: H - 100, size: 48 });
+        await tick();
+        expect(q(".w").classList.contains("right")).toBe(true);
+        expect(css("--x")).toBe("80px"); // 68 from the right edge + 12 gap
+        expect(css("--b")).toBe("100px");
+    });
+
+    it("goes back to its own corner when the other button is removed", async () => {
+        const H = window.innerHeight;
+        const other = otherButton({ left: 20, bottom: H - 20, size: 48 });
+        boot({ attrs });
+        document.body.appendChild(other.el);
+        await tick();
+        other.el.remove();
+        await tick();
+        expect(css("--x")).toBe("96px");
+        expect(css("--b")).toBe("20px");
+        expect(css("--s")).toBe("");
     });
 });

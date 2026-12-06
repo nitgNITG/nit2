@@ -21,6 +21,17 @@ and cached, so the cost is low. With `defer` it works the same, a moment later.
 | `data-bottom`, `data-offset` | px from the bottom / the side — raise it above a chat button | `20`, `20` |
 | `data-color` | accent colour of the button and panel (keep white text readable on it) | `#1F7361` |
 | `data-credit` | `off` hides the small "by N.I.T" link | on |
+| `data-beside` | CSS selector of another floating button to stand next to (same row, same size, on its side facing the middle of the screen); follows it when it loads late, resizes or is dragged | — |
+| `data-gap` | space between the two buttons, px | `12` |
+
+nitg-eg.com itself (`app/[locale]/layout.tsx`) keeps Isharat and puts ours beside it:
+
+```html
+<script src="/widgets/a11y.js" defer data-beside="#isharat-widget-trigger-button"
+        data-side="left" data-offset="96" data-credit="off"></script>
+```
+
+`data-offset="96"` is where it waits until Isharat (loaded on first interaction) appears.
 
 Any element with `data-nit-a11y-open` opens the panel, e.g. a footer link
 «أدوات الإتاحة». JavaScript API: `NitA11y.open() / close() / reset() / set(key, level)
@@ -42,7 +53,9 @@ Any element with `data-nit-a11y-open` opens the panel, e.g. a footer link
 - Each choice is a token in `<html data-nit-a11y="…">`; one injected stylesheet
   styles the tokens. It never touches `class` or `style` on `<html>` (React /
   Next own those). Choices are saved per site in `localStorage` (`nit_a11y_v1`).
-- If a framework re-render drops the widget or its styles, it puts them back.
+- The button is added once the HTML is parsed (not at window `load`, which a slow
+  image or third-party script can hold back), at the end of `<body>`, which React's
+  hydration leaves alone. If a re-render drops the widget or its styles, it puts them back.
 - **Text size scales the root font size**, so it works on rem-based sites (our Next.js
   sites, Moodle/Boost). Text set in px does not grow.
 - Filters (contrast, saturation, colour-blind) apply to the whole page, the widget

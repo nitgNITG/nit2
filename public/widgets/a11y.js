@@ -11,6 +11,10 @@
  *   data-bottom="20" data-offset="20" distance from the bottom / side, px
  *   data-color="#1F7361"              accent colour of the button and panel
  *   data-credit="off"                 hide the small "N.I.T" credit
+ *   data-beside="#some-button"        sit next to that element (another floating
+ *                                     button, e.g. Isharat's) instead of on top of it;
+ *                                     follows it when it moves, resizes or appears late
+ *   data-gap="12"                     space between the two, px
  * Any element with [data-nit-a11y-open] opens the panel (e.g. a footer link).
  *
  * How it works: every choice is a token in <html data-nit-a11y="…">, styled by
@@ -407,14 +411,14 @@
         ":host{all:initial}*{box-sizing:border-box}" +
         ".w{position:fixed;z-index:2147483000;bottom:var(--b);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;color:#1F2A27}" +
         ".w.left{left:var(--x)}.w.right{right:var(--x)}" +
-        ".toggle{position:relative;width:56px;height:56px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}" +
-        ".toggle svg{width:30px;height:30px}" +
+        ".toggle{position:relative;width:var(--s,56px);height:var(--s,56px);padding:0;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}" +
+        ".toggle svg{width:54%;height:54%}" +
         ".toggle .dot{position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:#ffbf47;border:2px solid #fff;display:none}" +
         ".toggle.changed .dot{display:block}" +
         "button:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}" +
-        ".panel{position:absolute;bottom:68px;width:min(390px,calc(100vw - 24px));max-height:min(680px,calc(100vh - var(--b) - 84px));overflow:auto;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3)}" +
+        ".panel{position:absolute;bottom:calc(var(--s,56px) + 12px);width:min(390px,calc(100vw - 24px));max-height:min(680px,calc(100vh - var(--b) - 84px));overflow:auto;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3)}" +
         ".left .panel{left:0}.right .panel{right:0}.panel[hidden]{display:none}" +
-        "@media (max-width:480px){.panel{position:fixed;left:12px;right:12px;width:auto;bottom:calc(var(--b) + 68px)}}" +
+        "@media (max-width:480px){.panel{position:fixed;left:12px;right:12px;width:auto;bottom:calc(var(--b) + var(--s,56px) + 12px)}}" +
         "@media (prefers-reduced-motion:no-preference){.panel{animation:pop .15s ease-out}}@keyframes pop{from{opacity:0;transform:translateY(8px)}}" +
         ".head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--c);color:#fff}" +
         "h2{margin:0;font-size:17px;font-weight:700}" +
@@ -439,8 +443,10 @@
         ".sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}";
 
     var host = null, shadow = null, els = {}, isOpen = false;
+    var placed = null; // {side, x, b, s} while sitting beside data-beside's element
 
     function side() {
+        if (placed) return placed.side;
         var s = opt("side", "end");
         var rtl = (root.getAttribute("dir") || (lang() === "ar" ? "rtl" : "ltr")).toLowerCase() === "rtl";
         if (s === "left" || s === "right") return s;
@@ -596,13 +602,58 @@
         if (t.hasAttribute("data-k")) return cycle(t.getAttribute("data-k"));
     }
 
+    function num(name, dflt) {
+        var n = parseInt(opt(name, String(dflt)), 10);
+        return isNaN(n) ? dflt : n;
+    }
+    function setPlacement() {
+        host.style.setProperty("--x", (placed ? placed.x : num("offset", 20)) + "px");
+        host.style.setProperty("--b", (placed ? placed.b : num("bottom", 20)) + "px");
+        if (placed) host.style.setProperty("--s", placed.s + "px");
+        else host.style.removeProperty("--s");
+        if (els.w) els.w.className = "w " + side();
+    }
+
+    // data-beside: stand next to another floating button (same row, same height,
+    // on the side of it facing the middle of the screen) and follow it around.
+    var besideEl = null, besideObs = null;
+    function placeBeside() {
+        var sel = opt("beside", "");
+        if (!sel || !host) return;
+        var el = null;
+        try { el = document.querySelector(sel); } catch (e) { /* bad selector: ignore */ }
+        if (el !== besideEl) {
+            if (besideObs) besideObs.disconnect();
+            besideObs = null;
+            besideEl = el;
+            if (el && window.MutationObserver) {
+                besideObs = new MutationObserver(placeBeside);
+                besideObs.observe(el, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+            }
+        }
+        var r = el && el.isConnected ? el.getBoundingClientRect() : null;
+        var next = null;
+        if (r && r.width && r.height) {
+            var vw = root.clientWidth || window.innerWidth, vh = root.clientHeight || window.innerHeight;
+            var size = Math.max(44, Math.min(64, Math.round(r.height)));
+            var gap = num("gap", 12);
+            var onLeft = r.left + r.width / 2 < vw / 2;
+            next = {
+                side: onLeft ? "left" : "right",
+                x: Math.round(onLeft ? r.right + gap : vw - r.left + gap),
+                b: Math.max(0, Math.round(vh - r.bottom + (r.height - size) / 2)),
+                s: size
+            };
+        }
+        if (JSON.stringify(next) === JSON.stringify(placed)) return;
+        placed = next;
+        setPlacement();
+    }
+
     function mount() {
         if (host || !document.body) return;
         host = document.createElement("div");
         host.id = "nit-a11y-host";
-        var x = parseInt(opt("offset", "20"), 10), b = parseInt(opt("bottom", "20"), 10);
-        host.style.setProperty("--x", (isNaN(x) ? 20 : x) + "px");
-        host.style.setProperty("--b", (isNaN(b) ? 20 : b) + "px");
         host.style.setProperty("--c", opt("color", "#1F7361"));
         shadow = host.attachShadow({ mode: "open" });
         shadow.addEventListener("click", onClick);
@@ -622,14 +673,18 @@
             if (opener) { e.preventDefault(); open(); }
         });
         render();
+        setPlacement();
         document.body.appendChild(host);
         ensureSvg();
+        placeBeside();
+        on(window, "resize", placeBeside);
         // A framework re-render (e.g. React hydration) may drop nodes it did not
         // create; put ours back. Language/direction switches re-render the labels.
         watch(document.body, { childList: true }, function () {
             if (!host.isConnected && document.body) document.body.appendChild(host);
             if (!document.getElementById("nit-a11y-css")) apply();
             if (state.colorBlind) ensureSvg();
+            placeBeside(); // the element to stand beside may arrive late (lazy widgets)
         });
         watch(document.head, { childList: true }, function () {
             if (!document.getElementById("nit-a11y-css") || !document.getElementById("nit-a11y-vars")) apply();
@@ -642,6 +697,8 @@
         offs.forEach(function (off) { off(); });
         offs = [];
         if (mediaObserver) { mediaObserver.disconnect(); mediaObserver = null; }
+        if (besideObs) { besideObs.disconnect(); besideObs = null; }
+        besideEl = placed = null;
         ["nit-a11y-host", "nit-a11y-css", "nit-a11y-vars", "nit-a11y-svg"].forEach(function (id) {
             var el = document.getElementById(id);
             if (el && el.parentNode) el.parentNode.removeChild(el);
@@ -653,14 +710,15 @@
     }
 
     // -------------------------------------------------------------------- run
+    // The button goes up as soon as the HTML is parsed, not at window "load": one
+    // slow image or third-party script would otherwise keep it off the page. It is
+    // appended at the end of <body>, which React's hydration leaves alone.
     apply();
-    if (document.readyState === "complete") mount();
-    else {
-        on(window, "load", function () {
-            if (state.fontSize) apply(); // re-measure now the site's CSS is in
-            mount();
-        });
-        on(document, "DOMContentLoaded", function () { apply(); });
+    if (document.readyState === "loading") {
+        on(document, "DOMContentLoaded", function () { apply(); mount(); });
+    } else mount();
+    if (document.readyState !== "complete") {
+        on(window, "load", function () { if (state.fontSize) apply(); }); // re-measure with all CSS in
     }
 
     window.NitA11y = {
