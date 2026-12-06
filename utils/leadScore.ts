@@ -14,12 +14,18 @@ interface LeadData {
     message?: string;
 }
 
+import { looksRandom } from '@/lib/contactSpam';
+
 const FREE_DOMAINS = new Set([
     'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com',
     'icloud.com', 'live.com', 'msn.com', 'ymail.com',
 ]);
 
 export function computeLeadScore(data: LeadData): { score: number; stage: string } {
+    // A message of random characters ("qKnHvifVQyKkDrTaKoX") is a bot that picked
+    // the top answer of every select: never let those answers make it a hot lead.
+    if (looksRandom(data.message) || looksRandom(data.pain)) return { score: 0, stage: 'lead' };
+
     let score = 0;
 
     // ── Identity ──────────────────────────────────────────────

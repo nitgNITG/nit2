@@ -45,6 +45,24 @@ function useTrackingData() {
     return tracking;
 }
 
+/**
+ * The signed token the contact API expects (lib/contactSpam.ts), fetched when the
+ * form renders; `renew` gets a fresh one after a submission. If the fetch fails
+ * the form still posts, without a token — the API only counts that against it
+ * alongside another sign of a bot.
+ */
+function useFormToken() {
+    const [token, setToken] = useState('');
+    const renew = React.useCallback(() => {
+        Promise.resolve()
+            .then(() => axios.get('/api/contact/token'))
+            .then((res) => setToken(typeof res?.data?.token === 'string' ? res.data.token : ''))
+            .catch(() => setToken(''));
+    }, []);
+    useEffect(() => { renew(); }, [renew]);
+    return { token, renew };
+}
+
 /** `leadType` says which lead a successful submit counts as (the get-quote page reuses this form). */
 const ContactForm = ({ leadType = 'contact_submit' }: { leadType?: 'contact_submit' | 'quote_submit' }) => {
     const t = useTranslations('contact.form');
@@ -55,6 +73,7 @@ const ContactForm = ({ leadType = 'contact_submit' }: { leadType?: 'contact_subm
     const [customDial, setCustomDial] = useState('');
     const [waVerify, setWaVerify] = useState<WhatsappVerify | null>(null);
     const tracking = useTrackingData();
+    const formToken = useFormToken();
     const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm();
 
     // Prefill subject + message when arrived from a "Contact us" plan card
@@ -90,12 +109,14 @@ const ContactForm = ({ leadType = 'contact_submit' }: { leadType?: 'contact_subm
                 // tracking
                 ...tracking,
                 locale, // language of the prefilled WhatsApp verification message
+                formToken: formToken.token,
             };
             const { data } = await axios.post('/api/contact', payload);
             toast.success(data.message as string);
             setWaVerify(readWhatsappVerify(data));
             trackLead(leadType);
             reset();
+            formToken.renew();
             setDialCode('+20');
             setCustomDial('');
         } catch (error: any) {

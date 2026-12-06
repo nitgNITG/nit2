@@ -40,9 +40,9 @@ const Contacts = () => {
     const [waVerifiedOnly, setWaVerifiedOnly] = useState(false);
     const [summary, setSummary] = useState<any>(null);
 
-    useEffect(() => {
-        axios.get('/api/contact?summary=1').then(r => setSummary(r.data)).catch(() => {});
-    }, []);
+    const loadSummary = () => { axios.get('/api/contact?summary=1').then(r => setSummary(r.data)).catch(() => {}); };
+    useEffect(loadSummary, []);
+    const spamView = activeStage === 'spam';
 
     return (
         <div className='dashboard-container py-5 lg:py-10 space-y-6'>
@@ -185,10 +185,26 @@ const Contacts = () => {
                 >
                     ✓ WhatsApp verified
                 </button>
+                {/* Spam (lib/contactSpam.ts) — kept out of every other list and count */}
+                <button
+                    aria-pressed={spamView}
+                    onClick={() => setActiveStage(spamView ? '' : 'spam')}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all
+                        ${spamView
+                            ? 'border-red-400 ring-2 ring-red-300/40 bg-red-50 text-red-700'
+                            : 'border-gray-200 bg-white text-gray-500 hover:border-gray-400'}`}
+                >
+                    🚫 Spam{summary?.spam ? ` (${summary.spam})` : ''}
+                </button>
             </div>
 
             {/* ContactRows — renders table on desktop, cards on mobile */}
-            <ContactRows stageFilter={activeStage} waFilter={waVerifiedOnly ? 'verified' : ''} />
+            <ContactRows
+                stageFilter={spamView ? '' : activeStage}
+                waFilter={waVerifiedOnly && !spamView ? 'verified' : ''}
+                spamOnly={spamView}
+                onChanged={loadSummary}
+            />
         </div>
     );
 };

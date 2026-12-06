@@ -99,6 +99,33 @@ function WaBadge({ c }: { c: any }) {
     return null;
 }
 
+/** Why a lead was (or nearly was) flagged as spam — lib/contactSpam.ts. */
+const SPAM_REASON_LABEL: Record<string, string> = {
+    random_text:   'Random text',
+    random_field:  'One random field',
+    invalid_phone: 'Invalid phone',
+    bad_token:     'Forged form token',
+    too_fast:      'Sent too fast',
+    no_token:      'Not sent from the form',
+    old_token:     'Old form page',
+    manual:        'Marked by hand',
+};
+
+function SpamReasons({ c }: { c: any }) {
+    const reasons: string[] = Array.isArray(c.spamReasons) ? c.spamReasons : [];
+    if (!reasons.length) return null;
+    return (
+        <div className='flex flex-wrap gap-1 mt-1'>
+            {reasons.map(r => (
+                <span key={r} title={c.spam ? 'Why this is in Spam' : 'A warning sign, not enough to call it spam'}
+                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap ${c.spam ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700'}`}>
+                    ⚠ {SPAM_REASON_LABEL[r] ?? r}
+                </span>
+            ))}
+        </div>
+    );
+}
+
 function ScoreBar({ score }: { score: number }) {
     const color = score >= 76 ? 'bg-green-500' : score >= 51 ? 'bg-yellow-400' : score >= 26 ? 'bg-blue-400' : 'bg-gray-300';
     return (
@@ -155,9 +182,10 @@ function SortTh({
 
 // ── Contact Detail Modal ─────────────────────────────────────────────────────
 
-function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange, onDelete }: {
+function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange, onDelete, onSpam }: {
     contact: any;
     onClose: () => void;
+    onSpam: (ids: string[], spam: boolean) => void;
     onStatusChange: (id: string, status: string) => void;
     onNotesChange: (id: string, notes: string) => void;
     /** Delete an irrelevant lead from the window itself (asks to confirm first). */
@@ -362,8 +390,16 @@ function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange, onDe
                         </button>
                     </div>
 
-                    {/* Delete — for calls that aren't relevant */}
-                    <div className='pt-4 border-t flex justify-end'>
+                    {/* Spam / delete — for calls that aren't relevant */}
+                    <div className='pt-4 border-t flex flex-wrap items-center justify-end gap-2'>
+                        <div className='me-auto'><SpamReasons c={c} /></div>
+                        <button
+                            type='button'
+                            onClick={() => onSpam([c.id], !c.spam)}
+                            className='text-gray-700 border border-gray-200 hover:bg-gray-50 text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                        >
+                            {c.spam ? '✓ Not spam' : '🚫 Mark as spam'}
+                        </button>
                         <button
                             type='button'
                             onClick={() => onDelete(c.id)}
@@ -380,8 +416,10 @@ function ContactModal({ contact: c, onClose, onStatusChange, onNotesChange, onDe
 
 // ── Mobile Contact Card ───────────────────────────────────────────────────────
 
-function ContactCard({ c, onView, onStatusChange, onDelete }: {
+function ContactCard({ c, onView, onStatusChange, onDelete, selected, onSelect }: {
     c: any;
+    selected: boolean;
+    onSelect: (id: string) => void;
     onView: () => void;
     onStatusChange: (id: string, status: string) => void;
     onDelete: (id: string) => void;
@@ -394,6 +432,7 @@ function ContactCard({ c, onView, onStatusChange, onDelete }: {
             {/* Top row: stage + score + date */}
             <div className='flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
+                    <input type='checkbox' checked={selected} onChange={() => onSelect(c.id)} aria-label={`Select ${c.name}`} className='w-4 h-4 accent-[#1E7D67]' />
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STAGE_STYLE[c.stage] ?? 'bg-gray-100 text-gray-600'}`}>
                         {STAGE_LABEL[c.stage] ?? c.stage}
                     </span>
@@ -409,6 +448,7 @@ function ContactCard({ c, onView, onStatusChange, onDelete }: {
             <div>
                 <p className='font-bold text-gray-900'>{c.name}</p>
                 <p className='text-xs text-blue-600'>{c.email}</p>
+                <SpamReasons c={c} />
                 {phone && (
                     <div className='flex items-center gap-2 mt-0.5'>
                         <a href={`tel:${phone}`} className='text-xs text-gray-500 hover:text-[#1E7D67]'>{displayPhone(phone)}</a>
@@ -485,16 +525,22 @@ function ContactCard({ c, onView, onStatusChange, onDelete }: {
 
 // ── main component ────────────────────────────────────────────────────────────
 
-/** `waFilter='verified'` lists only leads whose WhatsApp number is verified. */
-interface Props { stageFilter?: string; waFilter?: '' | 'verified' }
+/**
+ * `waFilter='verified'` lists only leads whose WhatsApp number is verified.
+ * `spamOnly` lists the Spam tab (spam is never in the other lists);
+ * `onChanged` tells the page counts moved (spam marked, leads deleted).
+ */
+interface Props { stageFilter?: string; waFilter?: '' | 'verified'; spamOnly?: boolean; onChanged?: () => void }
 
-const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
+const ContactRows = ({ stageFilter = '', waFilter = '', spamOnly = false, onChanged }: Props) => {
     const { contacts, setContacts, setContact, setUnReadContact, unReadContact }: any = useStore();
     const [skip, setSkip] = useState(0);
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const [localContacts, setLocalContacts] = useState<any[]>([]);
     const [selectedContact, setSelectedContact] = useState<any>(null);
+    const [selected, setSelected] = useState<Set<string>>(new Set());
+    const [busy, setBusy] = useState(false);
 
     // Sort state — default: newest first
     const [sortField, setSortField] = useState<SortField>('createdAt');
@@ -516,12 +562,13 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
     useEffect(() => {
         setSkip(0);
         setHasMore(true);
-        if (!stageFilter && !waFilter && contacts?.length && sortField === 'createdAt' && sortDir === 'desc') {
+        setSelected(new Set());
+        if (!stageFilter && !waFilter && !spamOnly && contacts?.length && sortField === 'createdAt' && sortDir === 'desc') {
             setLocalContacts(contacts);
         } else {
             setLocalContacts([]);
         }
-    }, [stageFilter, waFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [stageFilter, waFilter, spamOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const fetchContacts = useCallback(async () => {
         try {
@@ -533,13 +580,17 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
             });
             if (stageFilter) params.set('stage', stageFilter);
             if (waFilter) params.set('waStatus', waFilter);
+            if (spamOnly) params.set('spam', '1');
             const { data } = await axios.get(`/api/contact?${params}`);
 
             if (data.contacts.length === 0) {
                 setHasMore(false);
+                if (skip === 0) setLocalContacts([]);
             } else {
                 setLocalContacts(prev => skip === 0 ? data.contacts : [...prev, ...data.contacts]);
-                if (skip === 0) {
+                if (spamOnly) {
+                    // the shared store primes the leads list: keep spam out of it
+                } else if (skip === 0) {
                     setContacts(data.contacts);
                 } else {
                     data.contacts.forEach((c: any) => setContact(c));
@@ -550,7 +601,7 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
         } finally {
             setLoading(false);
         }
-    }, [skip, stageFilter, waFilter, sortField, sortDir, setContact, setContacts]);
+    }, [skip, stageFilter, waFilter, spamOnly, sortField, sortDir, setContact, setContacts]);
 
     useEffect(() => { if (hasMore) fetchContacts(); }, [fetchContacts, hasMore]);
 
@@ -597,11 +648,96 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
         }
     };
 
+    /** Rows leave this list (deleted, or moved between the leads and Spam). */
+    const dropRows = (ids: string[]) => {
+        const gone = new Set(ids);
+        setLocalContacts(prev => prev.filter(c => !gone.has(c.id)));
+        setContacts((contacts ?? []).filter((c: any) => !gone.has(c.id)));
+        setSelected(prev => new Set(Array.from(prev).filter(id => !gone.has(id))));
+        if (selectedContact && gone.has(selectedContact.id)) setSelectedContact(null);
+    };
+
+    const toggleSelect = (id: string) => setSelected(prev => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id); else next.add(id);
+        return next;
+    });
+
+    const markSpam = async (ids: string[], spam: boolean) => {
+        if (!ids.length) return;
+        setBusy(true);
+        try {
+            await axios.patch('/api/contact', { ids, spam });
+            dropRows(ids);
+            onChanged?.();
+        } catch (e) {
+            console.error(e);
+            window.alert('Could not update these leads.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const deleteSelected = async () => {
+        const ids = Array.from(selected);
+        if (!ids.length || !window.confirm(`Delete ${ids.length} lead(s)? This cannot be undone.`)) return;
+        setBusy(true);
+        try {
+            await axios.delete(`/api/contact?ids=${ids.join(',')}`);
+            dropRows(ids);
+            onChanged?.();
+        } catch (e) {
+            console.error(e);
+            window.alert('Could not delete these leads.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const deleteAllSpam = async () => {
+        if (!window.confirm('Delete every lead in Spam? This cannot be undone.')) return;
+        setBusy(true);
+        try {
+            const { data } = await axios.delete('/api/contact?spam=all');
+            setLocalContacts([]);
+            setSelected(new Set());
+            setSelectedContact(null);
+            onChanged?.();
+            window.alert(`Deleted ${data?.count ?? 0} spam lead(s).`);
+        } catch (e) {
+            console.error(e);
+            window.alert('Could not delete the spam.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    /** Runs the spam rules over the leads already saved (e.g. those from before the rules). */
+    const recheck = async () => {
+        setBusy(true);
+        try {
+            const { data } = await axios.patch('/api/contact', { action: 'recheck' });
+            window.alert(`Checked ${data?.checked ?? 0} leads — ${data?.flagged ?? 0} moved to Spam.`);
+            if (data?.flagged) {
+                setSkip(0); setHasMore(true); setLocalContacts([]);
+                onChanged?.();
+            }
+        } catch (e) {
+            console.error(e);
+            window.alert('Could not re-check the leads.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const rows = localContacts;
+    const allSelected = rows.length > 0 && rows.every((c: any) => selected.has(c.id));
+    const toggleAll = () => setSelected(allSelected ? new Set() : new Set(rows.map((c: any) => c.id)));
+    const btn = 'text-xs font-bold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50';
 
     const emptyState = (
         <div className='py-10 text-center text-gray-400'>
-            {loading ? 'Loading…' : 'No leads yet'}
+            {loading ? 'Loading…' : spamOnly ? 'No spam' : 'No leads yet'}
         </div>
     );
 
@@ -617,8 +753,42 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                     onStatusChange={updateStatus}
                     onNotesChange={updateNotes}
                     onDelete={deleteContact}
+                    onSpam={markSpam}
                 />
             )}
+
+            {/* Bulk actions */}
+            <div className='flex flex-wrap items-center gap-2 bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-2.5'>
+                <label className='flex items-center gap-2 text-xs font-semibold text-gray-600 cursor-pointer'>
+                    <input type='checkbox' checked={allSelected} onChange={toggleAll} className='w-4 h-4 accent-[#1E7D67]' />
+                    {selected.size ? `${selected.size} selected` : 'Select all'}
+                </label>
+                {selected.size > 0 && (
+                    <>
+                        <button disabled={busy} onClick={() => markSpam(Array.from(selected), !spamOnly)}
+                            className={`${btn} border-gray-200 text-gray-700 hover:bg-gray-50`}>
+                            {spamOnly ? '✓ Not spam' : '🚫 Mark as spam'}
+                        </button>
+                        <button disabled={busy} onClick={deleteSelected}
+                            className={`${btn} border-red-200 text-red-600 hover:bg-red-50`}>
+                            🗑 Delete selected
+                        </button>
+                    </>
+                )}
+                <div className='ms-auto flex gap-2'>
+                    {spamOnly ? (
+                        <button disabled={busy || !rows.length} onClick={deleteAllSpam}
+                            className={`${btn} border-red-200 text-red-600 hover:bg-red-50`}>
+                            🗑 Delete all spam
+                        </button>
+                    ) : (
+                        <button disabled={busy} onClick={recheck} title='Run the spam rules over the leads already saved'
+                            className={`${btn} border-gray-200 text-gray-700 hover:bg-gray-50`}>
+                            🔍 Re-check for spam
+                        </button>
+                    )}
+                </div>
+            </div>
 
             {/* ── Mobile card list (< md) ──────────────────────────────────── */}
             <div className='block md:hidden space-y-3'>
@@ -626,6 +796,8 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                     <ContactCard
                         key={c.id}
                         c={c}
+                        selected={selected.has(c.id)}
+                        onSelect={toggleSelect}
                         onView={() => setSelectedContact(c)}
                         onStatusChange={updateStatus}
                         onDelete={deleteContact}
@@ -642,6 +814,9 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                     <thead className='text-xs text-gray-700 uppercase bg-gray-50 border-b'>
                         <tr>
                             <th className='px-4 py-3 sticky left-0 bg-gray-50 z-10 shadow-[2px_0_4px_rgba(0,0,0,0.06)]'>View</th>
+                            <th className='px-3 py-3'>
+                                <input type='checkbox' checked={allSelected} onChange={toggleAll} aria-label='Select all' className='w-4 h-4 accent-[#1E7D67]' />
+                            </th>
                             <th className='px-4 py-3 text-gray-400'>#</th>
                             <SortTh field='stage'     label='Stage'    {...sortProps} />
                             <SortTh field='score'     label='Score'    {...sortProps} />
@@ -664,8 +839,8 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                     <tbody>
                         {!rows.length ? (
                             <tr>
-                                <td colSpan={18} className='px-6 py-8 text-center text-gray-400'>
-                                    {loading ? 'Loading…' : 'No leads yet'}
+                                <td colSpan={19} className='px-6 py-8 text-center text-gray-400'>
+                                    {loading ? 'Loading…' : spamOnly ? 'No spam' : 'No leads yet'}
                                 </td>
                             </tr>
                         ) : rows.map((c: any, i: number) => {
@@ -682,6 +857,9 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                                             👁 View
                                         </button>
                                     </td>
+                                    <td className='px-3 py-3'>
+                                        <input type='checkbox' checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} aria-label={`Select ${c.name}`} className='w-4 h-4 accent-[#1E7D67]' />
+                                    </td>
                                     <td className='px-4 py-3 text-gray-400 text-xs'>{i + 1}</td>
 
                                     {/* Stage badge */}
@@ -695,7 +873,7 @@ const ContactRows = ({ stageFilter = '', waFilter = '' }: Props) => {
                                     <td className='px-4 py-3'><ScoreBar score={c.score ?? 0} /></td>
 
                                     {/* Name */}
-                                    <td className='px-4 py-3 font-semibold whitespace-nowrap'>{c.name}</td>
+                                    <td className='px-4 py-3 font-semibold whitespace-nowrap'>{c.name}<SpamReasons c={c} /></td>
 
                                     {/* Phone + WhatsApp — always with country code */}
                                     <td className='px-4 py-3 text-xs whitespace-nowrap'>
