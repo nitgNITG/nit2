@@ -175,6 +175,34 @@ describe("options", () => {
         expect(vars()).toBe("");
     });
 
+    it("dark contrast never filters the widget's host, so its fixed button stays on screen", () => {
+        // A filter on the host makes it the containing block of the fixed button,
+        // which then sat at the end of the page — and, saved, never came back.
+        const api = boot({ saved: { contrast: 2 } });
+        const host = document.getElementById("nit-a11y-host")!;
+        const pageCss = document.getElementById("nit-a11y-css")!.textContent!;
+        const darkRules = pageCss.split("}").filter((r) => r.includes('"contrast-2"]'));
+        expect(darkRules.length).toBeGreaterThan(0);
+        for (const r of darkRules) expect(r).not.toContain("nit-a11y-host");
+        // The button and panel turn themselves back from inside the Shadow DOM.
+        expect(host.hasAttribute("data-inv")).toBe(true);
+        expect(q("style").textContent).toContain(":host([data-inv]) .toggle,:host([data-inv]) .panel{filter:invert(1)");
+
+        api.set("contrast", 1);
+        expect(host.hasAttribute("data-inv")).toBe(false);
+        api.set("contrast", 2);
+        expect(host.hasAttribute("data-inv")).toBe(true);
+        api.reset();
+        expect(host.hasAttribute("data-inv")).toBe(false);
+    });
+
+    it("on a phone the panel keeps a 12px margin on both sides, whichever corner the button is in", () => {
+        boot({ dir: "rtl", lang: "ar" }); // button on the left: .left .panel{left:0} must not win
+        const css = q("style").textContent!;
+        expect(css).toMatch(/@media \(max-width:480px\)\{\.w \.panel\{[^}]*left:12px;right:12px/);
+        expect(css.indexOf("@media (max-width:480px)")).toBeGreaterThan(css.indexOf(".left .panel{left:0}"));
+    });
+
     it("a profile applies its preset; choosing it again clears it", () => {
         boot();
         const seizure = q<HTMLButtonElement>('.tile[data-p="seizure"]');

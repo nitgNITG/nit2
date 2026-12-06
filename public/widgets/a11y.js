@@ -233,8 +233,10 @@
         css += H + '"filter"]{filter:var(--nit-a11y-filter) !important}';
         css += H + '"contrast-1"] a[href]{text-decoration:underline !important}';
         // Dark (inverted) contrast: photos and video turned back so they look like themselves.
+        // Not our host: a filter there makes it the containing block of the fixed button,
+        // which then drops to the end of the page. The panel turns itself back (data-inv).
         css += H + '"contrast-2"]{background-color:#fff !important}';
-        css += H + '"contrast-2"] :is(img,video,picture img,canvas,iframe,#nit-a11y-host){filter:invert(1) hue-rotate(180deg) !important}';
+        css += H + '"contrast-2"] :is(img,video,picture img,canvas,iframe){filter:invert(1) hue-rotate(180deg) !important}';
         css += H + '"motion"] *,' + H + '"motion"] *::before,' + H + '"motion"] *::after{animation-duration:.001ms !important;' +
             "animation-iteration-count:1 !important;transition-duration:.001ms !important;transition-delay:0s !important;scroll-behavior:auto !important}";
         css += H + '"motion"]{scroll-behavior:auto !important}';
@@ -283,7 +285,15 @@
         if (f) vars += "--nit-a11y-filter:" + f + ";";
         styleEl("nit-a11y-vars").textContent = vars ? "html{" + vars + "}" : "";
         if (state.colorBlind) ensureSvg();
+        syncInvert();
         syncMedia();
+    }
+    // Under dark contrast the whole page is inverted; the button and panel invert
+    // themselves back inside the Shadow DOM so they keep their own colours.
+    function syncInvert() {
+        if (!host) return;
+        if (state.contrast === 2) host.setAttribute("data-inv", "");
+        else host.removeAttribute("data-inv");
     }
 
     function ensureSvg() {
@@ -449,7 +459,8 @@
         "button:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}" +
         ".panel{position:absolute;bottom:calc(var(--s,56px) + 12px);width:min(390px,calc(100vw - 24px));max-height:min(680px,calc(100vh - var(--b) - 84px));overflow:auto;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3)}" +
         ".left .panel{left:0}.right .panel{right:0}.panel[hidden]{display:none}" +
-        "@media (max-width:480px){.panel{position:fixed;left:12px;right:12px;width:auto;bottom:calc(var(--b) + var(--s,56px) + 12px)}}" +
+        ":host([data-inv]) .toggle,:host([data-inv]) .panel{filter:invert(1) hue-rotate(180deg)}" +
+        "@media (max-width:480px){.w .panel{position:fixed;left:12px;right:12px;width:auto;bottom:calc(var(--b) + var(--s,56px) + 12px)}}" +
         "@media (prefers-reduced-motion:no-preference){.panel{animation:pop .15s ease-out}}@keyframes pop{from{opacity:0;transform:translateY(8px)}}" +
         ".head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--gh);color:#fff}" +
         "h2{margin:0;font-size:17px;font-weight:700}" +
@@ -708,6 +719,7 @@
         });
         render();
         setPlacement();
+        syncInvert();
         document.body.appendChild(host);
         ensureSvg();
         placeBeside();
