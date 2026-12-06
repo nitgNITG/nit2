@@ -14,10 +14,11 @@ const KEY = "nit_a11y_v1";
 type State = Record<string, number | boolean | string>;
 type Api = {
     version: string;
-    open(): void;
+    open(view?: string): void;
     close(): void;
     reset(): void;
     set(key: string, level: number): void;
+    color(key: string, hex: string): void;
     profile(name: string): void;
     destroy(): void;
     getState(): State;
@@ -186,7 +187,11 @@ describe("options", () => {
         for (const r of darkRules) expect(r).not.toContain("nit-a11y-host");
         // The button and panel turn themselves back from inside the Shadow DOM.
         expect(host.hasAttribute("data-inv")).toBe(true);
-        expect(q("style").textContent).toContain(":host([data-inv]) .toggle,:host([data-inv]) .panel{filter:invert(1)");
+        const inv = /((?::host\(\[data-inv\]\) \.[a-z]+,?)+)\{filter:invert\(1\)/.exec(q("style").textContent!);
+        expect(inv).not.toBeNull();
+        for (const part of ["toggle", "panel", "mask", "ruler", "bubble", "skip", "vkb"]) {
+            expect(inv![1]).toContain(`:host([data-inv]) .${part}`);
+        }
 
         api.set("contrast", 1);
         expect(host.hasAttribute("data-inv")).toBe(false);
@@ -424,5 +429,497 @@ describe("data-beside: next to another floating button (Isharat on nitg-eg.com)"
         expect(css("--x")).toBe("96px");
         expect(css("--b")).toBe("20px");
         expect(css("--s")).toBe("");
+    });
+});
+
+// ---------------------------------------------------------------------------
+// The rest of the Isharat comparison: the real dyslexia font, the two missing
+// profiles and every "medium" item (reading mask, magnifier, page structure,
+// own colours, read aloud, keyboard navigation, on-screen keyboard, image
+// descriptions). jsdom has no layout or speech; what a browser would report is
+// passed in where it matters.
+// ---------------------------------------------------------------------------
+const key = (init: KeyboardEventInit) =>
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, composed: true, ...init }));
+const move = (target: Element, x: number, y: number) =>
+    target.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, composed: true, clientX: x, clientY: y }));
+const bubble = () => q<HTMLElement>(".bubble");
+const page = (html: string) => {
+    const main = document.createElement("div");
+    main.innerHTML = html;
+    document.body.insertBefore(main, document.body.firstChild);
+    return main;
+};
+
+describe("the dyslexia font is shipped with the widget", () => {
+    const dir = path.resolve(__dirname, "../public/widgets/fonts");
+
+    it("has OpenDyslexic regular + bold as real WOFF2 files, with their OFL licence", () => {
+        for (const f of ["OpenDyslexic-Regular.woff2", "OpenDyslexic-Bold.woff2"]) {
+            const buf = readFileSync(path.join(dir, f));
+            expect(buf.subarray(0, 4).toString("latin1")).toBe("wOF2");
+            expect(buf.length).toBeGreaterThan(50_000);
+        }
+        expect(readFileSync(path.join(dir, "OFL.txt"), "utf8")).toContain("SIL Open Font License");
+    });
+
+    it("loads it from next to the script, and the site serves it to other origins (CORS)", async () => {
+        boot();
+        const css = document.getElementById("nit-a11y-css")!.textContent!;
+        expect(css).toContain('src:url("https://nitg-eg.com/widgets/fonts/OpenDyslexic-Regular.woff2")');
+        expect(css).toContain('src:url("https://nitg-eg.com/widgets/fonts/OpenDyslexic-Bold.woff2")');
+        const config = (await import("../next.config.mjs")).default as { headers(): Promise<{ source: string; headers: { key: string; value: string }[] }[]> };
+        const rule = (await config.headers()).find((r) => r.source === "/widgets/fonts/:file*");
+        expect(rule?.headers).toContainEqual({ key: "Access-Control-Allow-Origin", value: "*" });
+    });
+});
+
+describe("profiles for ADHD and motor impairment", () => {
+    it("ADHD = reading mask + no motion; motor = keyboard navigation + big cursor", () => {
+        const api = boot();
+        q<HTMLButtonElement>('.tile[data-p="adhd"]').click();
+        expect(api.getState()).toMatchObject({ profile: "adhd", mask: 1, motion: 1, keyboard: 0 });
+        expect(q(".mask.top").hidden).toBe(false);
+        q<HTMLButtonElement>('.tile[data-p="motor"]').click();
+        expect(api.getState()).toMatchObject({ profile: "motor", keyboard: 1, cursor: 1, mask: 0, motion: 0 });
+        expect(tokens()).toEqual(expect.arrayContaining(["kbd", "cursor-1"]));
+        expect(q(".mask.top").hidden).toBe(true);
+    });
+});
+
+describe("reading mask and ruler", () => {
+    it("the mask leaves a 120px band around the pointer; the ruler sits under its line; off hides both", () => {
+        const api = boot();
+        const p = page("<p>line</p>").firstElementChild!;
+        api.set("mask", 1);
+        expect(q(".mask.top").hidden).toBe(false);
+        expect(q(".ruler").hidden).toBe(true);
+        move(p, 10, 300);
+        expect(q(".mask.top").style.height).toBe("240px");
+        expect(q(".mask.bot").style.height).toBe(`${window.innerHeight - 360}px`);
+
+        api.set("mask", 2);
+        expect(q(".mask.top").hidden).toBe(true);
+        expect(q(".ruler").hidden).toBe(false);
+        move(p, 10, 200);
+        expect(q(".ruler").style.top).toBe("214px");
+
+        api.set("mask", 0);
+        expect(q(".ruler").hidden).toBe(true);
+        expect(q(".mask.bot").hidden).toBe(true);
+    });
+
+    it("follows keyboard focus too", () => {
+        const api = boot();
+        const b = page("<button>go</button>").firstElementChild as HTMLButtonElement;
+        b.getBoundingClientRect = () => ({ top: 500, height: 40, width: 80, left: 0, right: 80, bottom: 540 }) as DOMRect;
+        api.set("mask", 1);
+        b.focus();
+        expect(q(".mask.top").style.height).toBe("460px"); // centre 520 − 60
+    });
+});
+
+describe("text magnifier and image descriptions", () => {
+    it("shows the line under the pointer, large, and nothing over empty space or the widget", () => {
+        const api = boot();
+        const wrap = page('<p id="x">Hello <b>big</b> world</p><div id="empty"><span></span></div>');
+        api.set("magnify", 1);
+        move(wrap.querySelector("b")!, 50, 60);
+        expect(bubble().hidden).toBe(false);
+        expect(bubble().textContent).toBe("Hello big world");
+        expect(bubble().className).toContain("mag");
+        expect(bubble().style.top).toBe("84px");
+
+        move(wrap.querySelector("#empty span")!, 50, 60);
+        expect(bubble().hidden).toBe(true);
+        move(wrap.querySelector("b")!, 50, 60);
+        move(document.getElementById("nit-a11y-host")!, 50, 60);
+        expect(bubble().hidden).toBe(true);
+
+        api.set("magnify", 0);
+        move(wrap.querySelector("b")!, 50, 60);
+        expect(bubble().hidden).toBe(true);
+    });
+
+    it("says what an image is: its alt, 'decorative' for alt=\"\", 'no description' when alt is missing", () => {
+        const api = boot({ lang: "ar", dir: "rtl" });
+        const wrap = page('<img id="a" alt="فريق العمل"><img id="b" alt=""><img id="c"><span role="img" aria-label="نجمة">★</span>');
+        api.set("altText", 1);
+        move(wrap.querySelector("#a")!, 10, 10);
+        expect(bubble().textContent).toBe("فريق العمل");
+        expect(bubble().className).toContain("alt");
+        expect(bubble().dir).toBe("rtl");
+        move(wrap.querySelector("#b")!, 10, 10);
+        expect(bubble().textContent).toBe("صورة زخرفية بدون وصف");
+        move(wrap.querySelector("#c")!, 10, 10);
+        expect(bubble().textContent).toBe("صورة بدون وصف");
+        move(wrap.querySelector("[role=img]")!, 10, 10);
+        expect(bubble().textContent).toBe("نجمة");
+    });
+});
+
+describe("read aloud (Web Speech)", () => {
+    type Utter = { text: string; lang: string; rate: number; voice: unknown; onend?: () => void };
+    function speechStub() {
+        const spoken: Utter[] = [];
+        const synth = {
+            speak: vi.fn((u: Utter) => spoken.push(u)),
+            cancel: vi.fn(),
+            getVoices: () => [
+                { lang: "en-US", name: "Samantha", localService: true },
+                { lang: "ar-SA", name: "Online", localService: false },
+                { lang: "ar-EG", name: "Tarik", localService: true },
+            ],
+        };
+        class SpeechSynthesisUtterance { lang = ""; rate = 1; voice: unknown = null; constructor(public text: string) {} }
+        Object.assign(window, { speechSynthesis: synth, SpeechSynthesisUtterance });
+        return { synth, spoken };
+    }
+    afterEach(() => {
+        delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+        delete (window as { SpeechSynthesisUtterance?: unknown }).SpeechSynthesisUtterance;
+    });
+
+    it("has no tile where the browser cannot speak", () => {
+        boot();
+        expect(tile("speech")).toBeNull();
+    });
+
+    it("reads the clicked paragraph with an Arabic voice, marks it while reading, and Esc stops", () => {
+        const { synth, spoken } = speechStub();
+        const api = boot({ lang: "ar", dir: "rtl" });
+        const p = page("<p>مرحباً <b>بكم</b> في الموقع</p>").firstElementChild as HTMLElement;
+        api.set("speech", 1);
+        expect(q("[data-speech-hint]").hidden).toBe(false);
+        p.querySelector("b")!.click();
+        expect(spoken.at(-1)).toMatchObject({ text: "مرحباً بكم في الموقع", lang: "ar-SA", rate: 1 });
+        expect((spoken.at(-1)!.voice as { name: string }).name).toBe("Tarik"); // on-device voice first
+        expect(p.hasAttribute("data-nit-a11y-reading")).toBe(true);
+        spoken.at(-1)!.onend!();
+        expect(p.hasAttribute("data-nit-a11y-reading")).toBe(false);
+
+        api.set("speech", 2);
+        p.click();
+        expect(spoken.at(-1)!.rate).toBe(0.7);
+        synth.cancel.mockClear();
+        key({ key: "Escape" });
+        expect(synth.cancel).toHaveBeenCalled();
+        expect(p.hasAttribute("data-nit-a11y-reading")).toBe(false);
+    });
+
+    it("reads a selection instead of the whole paragraph, an image's description, and stops when turned off", async () => {
+        const { synth, spoken } = speechStub();
+        const api = boot();
+        const wrap = page('<p id="p">One two three four</p><img id="i" alt="Our office">');
+        api.set("speech", 1);
+        const range = document.createRange();
+        range.setStart(wrap.querySelector("#p")!.firstChild!, 4);
+        range.setEnd(wrap.querySelector("#p")!.firstChild!, 13);
+        getSelection()!.removeAllRanges();
+        getSelection()!.addRange(range);
+        wrap.querySelector("#p")!.dispatchEvent(new Event("pointerup", { bubbles: true }));
+        (wrap.querySelector("#p") as HTMLElement).click();
+        await tick();
+        expect(spoken.map((u) => u.text)).toEqual(["two three"]);
+        getSelection()!.removeAllRanges();
+
+        await new Promise((r) => setTimeout(r, 520));
+        (wrap.querySelector("#i") as HTMLElement).click();
+        expect(spoken.at(-1)).toMatchObject({ text: "Our office", lang: "en-US" });
+        synth.cancel.mockClear();
+        api.set("speech", 0);
+        expect(synth.cancel).toHaveBeenCalled();
+    });
+
+    it("never cancels speech the site started itself", () => {
+        const { synth } = speechStub();
+        const api = boot();
+        api.set("bold", 1);
+        api.set("speech", 1);
+        api.set("speech", 0);
+        expect(synth.cancel).not.toHaveBeenCalled();
+    });
+});
+
+describe("keyboard navigation", () => {
+    const html = '<header><a href="/">Home</a></header><nav aria-label="Main menu"><a href="/a">A</a></nav>' +
+        '<main><h1>Title</h1><p>text</p><h2 id="h2">Part</h2><h3 id="h3">Sub</h3></main><footer>f</footer>';
+
+    it("does nothing until it is on; then a strong focus ring and the shortcut list", () => {
+        const api = boot();
+        page(html);
+        key({ key: "m", code: "KeyM", altKey: true });
+        expect(document.activeElement).toBe(document.body);
+        api.set("keyboard", 1);
+        expect(tokens()).toContain("kbd");
+        expect(document.getElementById("nit-a11y-css")!.textContent).toContain('[data-nit-a11y~="kbd"] :focus{outline:3px solid #ffbf47');
+        expect(q("[data-kbd-hint]").hidden).toBe(false);
+    });
+
+    it("Tab at the top of the page shows the skip links; 'skip to content' lands in <main>", () => {
+        const api = boot();
+        const wrap = page(html);
+        api.set("keyboard", 1);
+        const ev = new KeyboardEvent("keydown", { key: "Tab", code: "Tab", bubbles: true, cancelable: true });
+        document.body.dispatchEvent(ev);
+        expect(ev.defaultPrevented).toBe(true);
+        expect(q(".skip").hidden).toBe(false);
+        expect(shadow().activeElement).toBe(q('[data-go="main"]'));
+        q<HTMLButtonElement>('[data-go="main"]').click();
+        const main = wrap.querySelector("main")!;
+        expect(document.activeElement).toBe(main);
+        expect(main.getAttribute("tabindex")).toBe("-1");
+        expect(q(".skip").hidden).toBe(true);
+        (wrap.querySelector("a") as HTMLElement).focus(); // leaving it puts the page back as it was
+        expect(main.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it("Alt+H / Alt+Shift+H walk the headings, Alt+S opens the structure, Alt+A the panel", () => {
+        const api = boot();
+        const wrap = page(html);
+        api.set("keyboard", 1);
+        key({ key: "h", code: "KeyH", altKey: true });
+        expect(document.activeElement?.textContent).toBe("Title");
+        key({ key: "h", code: "KeyH", altKey: true });
+        expect(document.activeElement).toBe(wrap.querySelector("#h2"));
+        key({ key: "H", code: "KeyH", altKey: true, shiftKey: true });
+        expect(document.activeElement?.textContent).toBe("Title");
+        key({ key: "H", code: "KeyH", altKey: true, shiftKey: true }); // wraps to the last
+        expect(document.activeElement).toBe(wrap.querySelector("#h3"));
+
+        key({ key: "s", code: "KeyS", altKey: true });
+        expect(panel().hidden).toBe(false);
+        expect(q("[data-structure]").hidden).toBe(false);
+        key({ key: "a", code: "KeyA", altKey: true });
+        expect(panel().hidden).toBe(true);
+        key({ key: "a", code: "KeyA", altKey: true });
+        expect(panel().hidden).toBe(false);
+        expect(q("[data-structure]").hidden).toBe(true); // the main view again
+    });
+});
+
+describe("keyboard navigation from a container", () => {
+    it("Alt+H after Alt+M goes to the first heading inside <main>, not past it", () => {
+        const api = boot();
+        const wrap = page('<header><h1 id="top">Site</h1></header><main><h2 id="in">Inside</h2></main>');
+        api.set("keyboard", 1);
+        key({ key: "m", code: "KeyM", altKey: true });
+        expect(document.activeElement).toBe(wrap.querySelector("main"));
+        key({ key: "h", code: "KeyH", altKey: true });
+        expect(document.activeElement).toBe(wrap.querySelector("#in"));
+    });
+});
+
+describe("page structure", () => {
+    const items = () => Array.from(shadow().querySelectorAll("[data-list] button")).map((b) => b.textContent);
+
+    it("lists headings by level, landmarks by role, and each link once — only what is shown", () => {
+        boot({ lang: "ar", dir: "rtl" });
+        page('<header><a href="/">الرئيسية</a></header><nav aria-label="القائمة"><a href="/a">خدماتنا</a><a href="/a">خدماتنا</a></nav>' +
+            '<main><h1>عنوان</h1><article><header>ليس معلماً</header><h2>قسم</h2></article>' +
+            '<div hidden><h2>مخفي</h2><a href="/x">مخفي</a></div><a href="https://other.example/p" aria-label="شريك"></a></main>' +
+            '<footer><a href="/c"><img alt="تواصل"></a></footer>');
+        q<HTMLButtonElement>('[data-view="structure"]').click();
+        expect(q(".body").hidden).toBe(true);
+        expect(q('[data-tab="headings"]').getAttribute("aria-selected")).toBe("true");
+        expect(items()).toEqual(["عنوانH1", "قسمH2"]);
+        expect(shadow().activeElement?.id).toBe("st");
+
+        q<HTMLButtonElement>('[data-tab="landmarks"]').click();
+        expect(items()).toEqual(["رأس الصفحة", "قائمة تنقّل: القائمة", "المحتوى الرئيسي", "تذييل الصفحة"]);
+
+        q<HTMLButtonElement>('[data-tab="links"]').click();
+        expect(items()).toEqual(["الرئيسية", "خدماتنا", "شريكother.example", "تواصل"]);
+
+        q<HTMLButtonElement>("[data-back]").click();
+        expect(q(".body").hidden).toBe(false);
+    });
+
+    it("choosing an item closes the panel and moves focus there", () => {
+        boot();
+        const wrap = page("<main><h1>Top</h1><h2>Prices</h2></main>");
+        toggle().click();
+        q<HTMLButtonElement>('[data-view="structure"]').click();
+        shadow().querySelectorAll<HTMLButtonElement>("[data-list] button")[1].click();
+        expect(panel().hidden).toBe(true);
+        expect(document.activeElement).toBe(wrap.querySelector("h2"));
+    });
+
+    it("says so when there is nothing to list", () => {
+        boot();
+        q<HTMLButtonElement>('[data-view="structure"]').click();
+        expect(q(".list .empty").textContent).toBe("Nothing here");
+    });
+});
+
+describe("own colours for text, headings and background", () => {
+    it("a swatch sets the colour (a CSS variable, saved); choosing it again or × clears it", () => {
+        const api = boot();
+        const blue = q<HTMLButtonElement>('[data-col="textColor"][data-hex="#0b3d91"]');
+        blue.click();
+        expect(tokens()).toContain("tc");
+        expect(vars()).toContain("--nit-a11y-tc:#0b3d91");
+        expect(blue.getAttribute("aria-pressed")).toBe("true");
+        expect(saved()).toMatchObject({ textColor: "#0b3d91" });
+        expect(toggle().className).toContain("changed");
+        blue.click();
+        expect(tokens()).not.toContain("tc");
+
+        q<HTMLButtonElement>('[data-col="bgColor"][data-hex="#fdf6e3"]').click();
+        q<HTMLButtonElement>('[data-col="headColor"][data-hex="#8b1a1a"]').click();
+        expect(tokens()).toEqual(expect.arrayContaining(["bc", "hc"]));
+        q<HTMLButtonElement>('[data-col-off="bgColor"]').click();
+        expect(api.getState()).toMatchObject({ bgColor: "", headColor: "#8b1a1a" });
+        api.reset();
+        expect(api.getState().headColor).toBe("");
+    });
+
+    it("takes any colour from the picker, but only #rrggbb ever reaches the page's CSS", () => {
+        const api = boot({ saved: { textColor: "red;}body{display:none", bgColor: "#FFEEDD" } });
+        expect(api.getState()).toMatchObject({ textColor: "", bgColor: "#ffeedd" });
+        const input = q<HTMLInputElement>('[data-col-in="headColor"]');
+        input.value = "#123456";
+        input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        expect(vars()).toContain("--nit-a11y-hc:#123456");
+        api.color("textColor", "url(x)");
+        api.color("nope", "#000000");
+        expect(api.getState()).toMatchObject({ textColor: "" });
+        expect(api.getState()).not.toHaveProperty("nope");
+    });
+
+    it("heading colour wins over text colour on headings (more specific, later rule)", () => {
+        boot();
+        const css = document.getElementById("nit-a11y-css")!.textContent!;
+        const tc = css.indexOf('[data-nit-a11y~="tc"] body *:not([id=nit-a11y-host])');
+        const hc = css.indexOf('[data-nit-a11y~="hc"] body :is(h1,h2,h3,h4,h5,h6,[role=heading]):not([id=nit-a11y-host])');
+        expect(tc).toBeGreaterThan(-1);
+        expect(hc).toBeGreaterThan(tc);
+    });
+});
+
+describe("on-screen keyboard", () => {
+    const vkb = () => q<HTMLElement>(".vkb");
+    const press = (ch: string) => q<HTMLButtonElement>(`.vkb [data-vk="${ch}"]`).click();
+    const cmd = (c: string) => q<HTMLButtonElement>(`.vkb [data-vk-cmd="${c}"]`).click();
+
+    it("appears on a text field in the page's language and types into it the way a framework notices", () => {
+        const api = boot({ lang: "ar", dir: "rtl" });
+        const input = page('<input id="name">').firstElementChild as HTMLInputElement;
+        // React keeps its own copy of value behind an instance setter; typing must go
+        // round it (prototype setter + input event) or onChange never fires.
+        const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+        const tracked = vi.fn();
+        Object.defineProperty(input, "value", { configurable: true, get() { return proto.get!.call(this); }, set(v) { tracked(v); proto.set!.call(this, v); } });
+        const onInput = vi.fn();
+        input.addEventListener("input", onInput);
+        api.set("vkb", 1);
+        expect(vkb().hidden).toBe(true);
+        input.focus();
+        expect(vkb().hidden).toBe(false);
+        press("ب");
+        press("ا");
+        cmd("space");
+        press("ب");
+        expect(input.value).toBe("با ب");
+        expect(onInput).toHaveBeenCalledTimes(4);
+        expect(tracked).not.toHaveBeenCalled();
+        cmd("back");
+        expect(input.value).toBe("با ");
+        expect(document.activeElement).toBe(input);
+    });
+
+    it("types at the caret, Shift is one key, the language switches, Enter submits", () => {
+        const api = boot();
+        const form = page('<form><input id="q" value="ac"></form>').firstElementChild as HTMLFormElement;
+        const input = form.querySelector("input")!;
+        const submit = vi.fn((e: Event) => e.preventDefault());
+        form.addEventListener("submit", submit);
+        api.set("vkb", 1);
+        input.focus();
+        input.setSelectionRange(1, 1);
+        press("b");
+        expect(input.value).toBe("abc");
+        cmd("shift");
+        press("D");
+        press("e");
+        expect(input.value).toBe("abDec");
+        cmd("lang");
+        expect(q('.vkb [data-vk="ض"]')).not.toBeNull();
+        cmd("enter");
+        expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the focus in the field, adds a new line in a textarea, and hides off text fields or on ×", () => {
+        const api = boot();
+        const wrap = page('<textarea id="t"></textarea><button id="b">x</button><div contenteditable="true" id="ce"></div>');
+        api.set("vkb", 1);
+        const ta = wrap.querySelector("textarea")!;
+        ta.focus();
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, composed: true });
+        q('.vkb [data-vk="a"]').dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true);
+        press("a");
+        cmd("enter");
+        press("b");
+        expect(ta.value).toBe("a\nb");
+
+        (wrap.querySelector("#b") as HTMLElement).focus();
+        expect(vkb().hidden).toBe(true);
+        const ce = wrap.querySelector("#ce") as HTMLElement;
+        ce.focus();
+        ce.dispatchEvent(new FocusEvent("focusin", { bubbles: true })); // jsdom: contenteditable is not focusable
+        expect(vkb().hidden).toBe(false);
+        press("h");
+        expect(ce.textContent).toBe("h");
+        cmd("hide");
+        expect(vkb().hidden).toBe(true);
+        api.set("vkb", 0);
+        ta.focus();
+        expect(vkb().hidden).toBe(true);
+    });
+});
+
+describe("clean-up of the new tools", () => {
+    it("destroy() stops reading and gives back any tabindex it added", () => {
+        const api = boot();
+        const wrap = page("<main><h1>x</h1></main>");
+        api.set("keyboard", 1);
+        key({ key: "m", code: "KeyM", altKey: true });
+        expect(wrap.querySelector("main")!.getAttribute("tabindex")).toBe("-1");
+        api.destroy();
+        expect(wrap.querySelector("main")!.hasAttribute("tabindex")).toBe(false);
+        expect(document.querySelector("[data-nit-a11y-tabindex]")).toBeNull();
+    });
+});
+
+describe("own colours: readable text on a chosen background", () => {
+    it("a background alone gives the text black or white, whichever contrasts more; a chosen text colour wins", () => {
+        const api = boot();
+        api.color("bgColor", "#fdf6e3");
+        expect(tokens()).toEqual(expect.arrayContaining(["bc", "tc"]));
+        expect(vars()).toContain("--nit-a11y-tc:#000000");
+        expect(api.getState().textColor).toBe(""); // derived, not saved as a choice
+        api.color("bgColor", "#0b3d91");
+        expect(vars()).toContain("--nit-a11y-tc:#ffffff");
+        api.color("textColor", "#fff3b0");
+        expect(vars()).toContain("--nit-a11y-tc:#fff3b0");
+        api.color("bgColor", "");
+        expect(vars()).toContain("--nit-a11y-tc:#fff3b0");
+        api.color("textColor", "");
+        expect(tokens()).not.toContain("tc");
+    });
+});
+
+describe("on-screen keyboard placement", () => {
+    it("scrolls a field that would sit under the keyboard up above it", () => {
+        const api = boot();
+        const input = page("<input>").firstElementChild as HTMLInputElement;
+        input.getBoundingClientRect = () => ({ top: 700, bottom: 740, left: 0, right: 100, width: 100, height: 40 }) as DOMRect;
+        const scroll = vi.fn();
+        window.scrollBy = scroll as unknown as typeof window.scrollBy;
+        api.set("vkb", 1);
+        q(".vkb").getBoundingClientRect = () => ({ top: 500, bottom: 760, left: 0, right: 800, width: 800, height: 260 }) as DOMRect;
+        input.focus();
+        expect(scroll).toHaveBeenCalledWith(0, 256); // 740 − 500 + 16
     });
 });

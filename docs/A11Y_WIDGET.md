@@ -35,8 +35,9 @@ nitg-eg.com itself (`app/[locale]/layout.tsx`) keeps Isharat and puts ours besid
 `data-offset="96"` is where it waits until Isharat (loaded on first interaction) appears.
 
 Any element with `data-nit-a11y-open` opens the panel, e.g. a footer link
-«أدوات الإتاحة». JavaScript API: `NitA11y.open() / close() / reset() / set(key, level)
-/ profile(name) / getState() / destroy()`.
+«أدوات الإتاحة». JavaScript API: `NitA11y.open() / open("structure") / close() / reset()
+/ set(key, level) / color("textColor"|"headColor"|"bgColor", "#rrggbb" or "") /
+profile(name) / getState() / destroy()`.
 
 ## The button
 
@@ -45,15 +46,29 @@ and inside it the logo's "i" drawn as the accessibility person (diamond head, le
 ending in the logo's circuit dots), on the logo's navy-to-teal gradient. White on
 the gradient keeps 3:1 or more against the button, the minimum for an icon.
 
-## What it offers (the "easy" set — see the Isharat comparison)
+## What it offers (the "easy" and "medium" sets of the Isharat comparison)
 
-- **Profiles:** seizure safe, low vision, dyslexia (presets of the options below).
-- **Text:** size 90–140 %, bold, readable / dyslexia font, letter, word and line
-  spacing (3 levels each; no letter spacing on Arabic), text align, highlight links.
+- **Profiles:** seizure safe, low vision, dyslexia, ADHD (reading mask + no motion),
+  motor impaired (keyboard navigation + big cursor) — presets of the options below.
+- **Text:** size 90–140 %, bold, readable / dyslexia font (OpenDyslexic, shipped in
+  `public/widgets/fonts/`, OFL), letter, word and line spacing (3 levels each; no
+  letter spacing on Arabic), text align, highlight links.
 - **Colour:** contrast (high / dark), saturation (low / high / greyscale),
-  colour-blind correction (red, green, blue).
+  colour-blind correction (red, green, blue), and own colours for text, headings and
+  background (8 swatches + any colour from the picker; a background alone gives the
+  text black or white, whichever reads better).
 - **Motion and media:** stop animations, big cursor (dark / light), hide images,
   mute sounds, stop autoplay video.
+- **Reading aids:** reading mask (a clear band around the pointer) or reading ruler;
+  text magnifier (the line under the pointer, large, in a bubble); read aloud (click
+  or select text; normal / slow; tab to an element and it is read; Esc stops);
+  image descriptions (an image's alt on hover — "decorative" for `alt=""`, "no
+  description" when alt is missing).
+- **Navigation and typing:** keyboard navigation (strong focus ring everywhere; Tab
+  at the top of the page shows skip links; Alt/⌥ + M main content, H / Shift+H next /
+  previous heading, S page structure, A the panel); page structure (headings by
+  level, landmarks, links — choose one to go there); on-screen keyboard (Arabic /
+  English with Shift layers, appears on any text field and types into it).
 - **Settings:** keep the panel open on outside clicks, reset all.
 
 ## How it works, and its limits
@@ -70,7 +85,22 @@ the gradient keeps 3:1 or more against the button, the minimum for an icon.
   included; in dark contrast, photos, video and iframes are turned back.
 - Mute / stop-autoplay act on `<audio>` / `<video>` in the page, not inside
   iframes (YouTube, VdoCipher).
-- Dyslexia font: OpenDyslexic, loaded from `/widgets/fonts/OpenDyslexic-*.woff2`
-  next to the script; until those files are added it falls back to the readable font.
+- Dyslexia font: OpenDyslexic (regular + bold WOFF2, from the font's official repo,
+  SIL OFL — licence in `public/widgets/fonts/OFL.txt`), loaded from `fonts/` next to the
+  script. `next.config.mjs` sends `Access-Control-Allow-Origin: *` for
+  `/widgets/fonts/*`, without which browsers refuse the font on other sites. It has no
+  Arabic letters: Arabic text keeps the readable font.
+- Read aloud uses the browser's own voices (Web Speech API): free, but Arabic
+  quality depends on the device (macOS: Majed; Windows needs an Arabic voice pack).
+  Where the browser has no speech, the tile is not shown. It only cancels speech it
+  started itself.
+- The on-screen keyboard types with `insertText` (so undo and React's `onChange`
+  work), falling back to the native value setter + an `input` event; Enter submits
+  a one-line field's form. It is for pointer users who cannot use a physical
+  keyboard; phones bring their own.
+- Keyboard navigation and page structure give a focus target `tabindex="-1"` when it
+  is not focusable (e.g. `<main>`, a heading) and remove it again on blur / destroy.
+  Shortcuts only work while keyboard navigation is on, so they never clash with the
+  site's own.
 - Site-level fixes (contrast of the site's own colours, captions, alt text, skip links)
   still belong in each site's code; the widget only adds the user's own adjustments.

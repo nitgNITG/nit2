@@ -36,6 +36,16 @@ const nextConfig = {
                 has: [{ type: 'host', value: 'dev\\.nitg-eg\\.com' }],
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
             },
+            // The accessibility widget (public/widgets/a11y.js) is embedded on other
+            // sites; browsers load a cross-origin @font-face only with CORS, so the
+            // dyslexia font it ships with needs this header to work there.
+            {
+                source: '/widgets/fonts/:file*',
+                headers: [
+                    { key: 'Access-Control-Allow-Origin', value: '*' },
+                    { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+                ],
+            },
         ];
     },
     async rewrites() {
