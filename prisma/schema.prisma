@@ -137,6 +137,10 @@ model Contact {
   waCode       String?   // one-time code the visitor sends us; cleared once verified
   waNumber     String?   // sender's number as WhatsApp reports it (digits, e.g. 9665…)
   waVerifiedAt DateTime?
+  // Contact-form spam (lib/contactSpam.ts). Optional so leads saved before it read.
+  // Spam is kept, flagged, out of the leads list, until deleted or marked "not spam".
+  spam         Boolean?
+  spamReasons  String[] // random_text | too_fast | bad_token | invalid_phone | no_token | … | manual
   // ── AI agent (all optional so existing rows still read) ──
   company              String?
   orgType              String? // individual | company | government | education

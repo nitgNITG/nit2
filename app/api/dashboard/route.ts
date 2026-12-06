@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/prisma/client'
 import { authAdmin } from "@/lib/predict";
+import { NOT_SPAM } from "@/lib/contactSpam";
 
 // Reads the admin cookie — never prerender at build time.
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
             prisma.project.count({ where: { types: { has: 'ecommerce' } } }),
             prisma.sponser.count(),
             prisma.article.count(),
-            prisma.contact.count(),
+            prisma.contact.count({ where: NOT_SPAM }),
         ])
         return NextResponse.json({
             data: [
