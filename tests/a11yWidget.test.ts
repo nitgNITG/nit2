@@ -264,8 +264,35 @@ describe("language, placement and embedding", () => {
         expect(q("h2").textContent).toBe("أدوات الإتاحة");
         expect(q(".w").classList.contains("left")).toBe(true); // start of an LTR page
         expect(host.style.getPropertyValue("--c")).toBe("#123456");
+        expect(host.style.getPropertyValue("--g")).toBe("#123456"); // one colour → a flat button
+        expect(host.style.getPropertyValue("--gh")).toBe("#123456");
         expect(host.style.getPropertyValue("--b")).toBe("90px");
         expect(q(".foot")).toBeNull();
+    });
+
+    it("the button is the N.I.T mark on the logo's gradient by default", () => {
+        boot();
+        const host = document.getElementById("nit-a11y-host")!;
+        expect(host.style.getPropertyValue("--g")).toBe("linear-gradient(145deg,#0F1922,#1B564F,#2A9D82)");
+        // header text stays readable: the gradient ends on the accent, not the light teal
+        expect(host.style.getPropertyValue("--gh")).toBe("linear-gradient(120deg,#0F1922,#1F7361)");
+        expect(host.style.getPropertyValue("--c")).toBe("#1F7361");
+        const svg = toggle().querySelector("svg")!;
+        expect(svg.getAttribute("aria-hidden")).toBe("true");
+        expect(svg.querySelectorAll("circle")).toHaveLength(3); // the logo's circuit dots
+        expect(toggle().getAttribute("aria-label")).toBeTruthy();
+    });
+
+    it("data-gradient sets the button's colours and ignores anything that is not a colour", () => {
+        boot({ attrs: { gradient: "rgb(10, 20, 30), #abc ,navy", color: "#204060" } });
+        let host = document.getElementById("nit-a11y-host")!;
+        expect(host.style.getPropertyValue("--g")).toBe("linear-gradient(145deg,rgb(10, 20, 30),#abc,navy)");
+        expect(host.style.getPropertyValue("--gh")).toBe("linear-gradient(120deg,rgb(10, 20, 30),#204060)");
+
+        boot({ attrs: { gradient: "url(https://x.test/a.png),red;}*{color:red", color: "expression(1)" } });
+        host = document.getElementById("nit-a11y-host")!;
+        expect(host.style.getPropertyValue("--g")).toBe("linear-gradient(145deg,#0F1922,#1B564F,#2A9D82)");
+        expect(host.style.getPropertyValue("--c")).toBe("#1F7361");
     });
 
     it("shows its button once the HTML is parsed, without waiting for a slow window load", () => {

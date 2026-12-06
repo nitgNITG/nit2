@@ -19,7 +19,8 @@ and cached, so the cost is low. With `defer` it works the same, a moment later.
 | `data-lang` | `ar`, `en`, `auto` (follows `<html lang>`, and follows it when it changes) | `auto` |
 | `data-side` | `start`, `end`, `left`, `right` | `end` (left on RTL pages) |
 | `data-bottom`, `data-offset` | px from the bottom / the side — raise it above a chat button | `20`, `20` |
-| `data-color` | accent colour of the button and panel (keep white text readable on it) | `#1F7361` |
+| `data-color` | accent colour of the panel (keep white text readable on it); given alone, the button takes it too, flat | `#1F7361` |
+| `data-gradient` | the button's gradient, 2 or more comma-separated colours | the N.I.T logo's: `#0F1922,#1B564F,#2A9D82` |
 | `data-credit` | `off` hides the small "by N.I.T" link | on |
 | `data-beside` | CSS selector of another floating button to stand next to (same row, same size, on its side facing the middle of the screen); follows it when it loads late, resizes or is dragged | — |
 | `data-gap` | space between the two buttons, px | `12` |
@@ -36,6 +37,13 @@ nitg-eg.com itself (`app/[locale]/layout.tsx`) keeps Isharat and puts ours besid
 Any element with `data-nit-a11y-open` opens the panel, e.g. a footer link
 «أدوات الإتاحة». JavaScript API: `NitA11y.open() / close() / reset() / set(key, level)
 / profile(name) / getState() / destroy()`.
+
+## The button
+
+The N.I.T mark merged with the accessibility sign: the logo's rounded diamond tile,
+and inside it the logo's "i" drawn as the accessibility person (diamond head, legs
+ending in the logo's circuit dots), on the logo's navy-to-teal gradient. White on
+the gradient keeps 3:1 or more against the button, the minimum for an icon.
 
 ## What it offers (the "easy" set — see the Isharat comparison)
 

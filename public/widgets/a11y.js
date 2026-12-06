@@ -9,7 +9,10 @@
  *   data-lang="ar|en|auto"           labels; auto follows <html lang> (default auto)
  *   data-side="start|end|left|right" corner for the button (default end)
  *   data-bottom="20" data-offset="20" distance from the bottom / side, px
- *   data-color="#1F7361"              accent colour of the button and panel
+ *   data-color="#1F7361"              accent colour of the panel; alone, also the
+ *                                     button's (one flat colour instead of the gradient)
+ *   data-gradient="#0F1922,#2A9D82"   the button's gradient, 2+ colours (default: the
+ *                                     N.I.T logo's, dark navy to teal)
  *   data-credit="off"                 hide the small "N.I.T" credit
  *   data-beside="#some-button"        sit next to that element (another floating
  *                                     button, e.g. Isharat's) instead of on top of it;
@@ -51,6 +54,24 @@
     function opt(name, dflt) {
         var v = script && script.getAttribute("data-" + name);
         return v == null || v === "" ? dflt : v;
+    }
+    // data-color / data-gradient → accent (--c), button background (--g) and panel
+    // header (--gh). Only plain colour values are accepted; anything else falls back.
+    var COLOR_RE = /^(#[0-9a-f]{3,8}|[a-z]{3,20}|(rgb|hsl)a?\([\d.,%\s/]+\))$/i;
+    var GRADIENT = ["#0F1922", "#1B564F", "#2A9D82"]; // the logo's tiles, brightened at the end
+    function colors() {
+        var c = opt("color", ""), g = opt("gradient", "");
+        var stops = (g.match(/(?:[^,(]|\([^)]*\))+/g) || []).map(function (x) { return x.trim(); })
+            .filter(function (x) { return COLOR_RE.test(x); });
+        c = COLOR_RE.test(c) ? c : "";
+        if (stops.length < 2) stops = c ? [c] : GRADIENT;
+        var accent = c || "#1F7361";
+        var multi = stops.length > 1;
+        return {
+            c: accent,
+            g: multi ? "linear-gradient(145deg," + stops.join(",") + ")" : stops[0],
+            gh: multi ? "linear-gradient(120deg," + stops[0] + "," + accent + ")" : accent
+        };
     }
     var BASE = script && script.src ? script.src.replace(/[^/]*$/, "") : "";
 
@@ -384,7 +405,17 @@
 
     // ------------------------------------------------------------------ icons
     var ICON = {
-        person: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="fill:currentColor;stroke:none"><circle cx="12" cy="4" r="2"/><path d="M21 7c0 .6-.5 1-1.1.9L15 7.3V22a1 1 0 0 1-2 0v-6h-2v6a1 1 0 0 1-2 0V7.3L4.1 7.9A1 1 0 1 1 3.9 6l5-.8C9.9 5.07 11 5 12 5s2.1.07 3.1.2l5 .8c.5.08.9.5.9 1z"/></svg>',
+        // The button: the N.I.T logo's rounded diamond tile, and in it the logo's "i"
+        // drawn as the accessibility person (diamond head, legs ending in circuit dots).
+        mark: '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+            '<path d="M21.5 6.5Q24 4 26.5 6.5L41.5 21.5Q44 24 41.5 26.5L26.5 41.5Q24 44 21.5 41.5L6.5 26.5Q4 24 6.5 21.5Z" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>' +
+            '<g transform="matrix(.78 0 0 .78 5.28 5.67)" fill="#fff" stroke="#fff">' +
+            '<path d="M24 4.6 28 8.6 24 12.6 20 8.6Z" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<path d="M11.5 15.2Q24 19.2 36.5 15.2" fill="none" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<rect x="20.2" y="16.4" width="7.6" height="12.4" rx="1.6" stroke="none"/>' +
+            '<path d="M20.9 28v7.4M24 28v10.4M27.1 28v5.6" fill="none" stroke-width="2"/>' +
+            '<g fill="none" stroke-width="1.5"><circle cx="20.9" cy="37.2" r="1.8"/><circle cx="24" cy="40.2" r="1.8"/><circle cx="27.1" cy="35.4" r="1.8"/></g>' +
+            "</g></svg>",
         seizure: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
         lowVision: '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M8 10h4M10 8v4"/>',
         dyslexia: '<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/>',
@@ -411,8 +442,8 @@
         ":host{all:initial}*{box-sizing:border-box}" +
         ".w{position:fixed;z-index:2147483000;bottom:var(--b);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;color:#1F2A27}" +
         ".w.left{left:var(--x)}.w.right{right:var(--x)}" +
-        ".toggle{position:relative;width:var(--s,56px);height:var(--s,56px);padding:0;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}" +
-        ".toggle svg{width:54%;height:54%}" +
+        ".toggle{position:relative;width:var(--s,56px);height:var(--s,56px);padding:0;border-radius:50%;border:2px solid #fff;background:var(--g);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}" +
+        ".toggle svg{width:100%;height:100%}" +
         ".toggle .dot{position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:#ffbf47;border:2px solid #fff;display:none}" +
         ".toggle.changed .dot{display:block}" +
         "button:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}" +
@@ -420,7 +451,7 @@
         ".left .panel{left:0}.right .panel{right:0}.panel[hidden]{display:none}" +
         "@media (max-width:480px){.panel{position:fixed;left:12px;right:12px;width:auto;bottom:calc(var(--b) + var(--s,56px) + 12px)}}" +
         "@media (prefers-reduced-motion:no-preference){.panel{animation:pop .15s ease-out}}@keyframes pop{from{opacity:0;transform:translateY(8px)}}" +
-        ".head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--c);color:#fff}" +
+        ".head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--gh);color:#fff}" +
         "h2{margin:0;font-size:17px;font-weight:700}" +
         ".x{width:36px;height:36px;border:0;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-size:22px;line-height:1;cursor:pointer}" +
         ".body{padding:4px 16px 16px}" +
@@ -497,7 +528,7 @@
             '<button type="button" class="reset" data-reset>' + s.reset + "</button>" +
             "</div>" + credit + "</div>" +
             '<button type="button" class="toggle" aria-expanded="false" aria-controls="p" aria-label="' + s.open +
-            '" title="' + s.title + '">' + ICON.person + '<span class="dot" aria-hidden="true"></span></button>' +
+            '" title="' + s.title + '">' + ICON.mark + '<span class="dot" aria-hidden="true"></span></button>' +
             '<div class="sr" role="status" aria-live="polite" data-live></div>' +
             "</div>";
         els.w = shadow.querySelector(".w");
@@ -654,7 +685,10 @@
         if (host || !document.body) return;
         host = document.createElement("div");
         host.id = "nit-a11y-host";
-        host.style.setProperty("--c", opt("color", "#1F7361"));
+        var col = colors();
+        host.style.setProperty("--c", col.c);
+        host.style.setProperty("--g", col.g);
+        host.style.setProperty("--gh", col.gh);
         shadow = host.attachShadow({ mode: "open" });
         shadow.addEventListener("click", onClick);
         shadow.addEventListener("keydown", function (e) {

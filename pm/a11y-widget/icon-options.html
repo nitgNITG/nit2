@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>icons</title>
+<style>
+body{margin:0;font:14px system-ui;background:#fff;color:#1F2A27}
+.row{display:flex;gap:28px;align-items:center;padding:18px 24px;flex-wrap:wrap}
+.bg-dark{background:#0F1922;color:#fff}.bg-img{background:linear-gradient(120deg,#f6d365,#fda085 40%,#5ee7df)}
+h3{margin:0;width:120px}
+.isharat{width:var(--s);height:var(--s);border-radius:50%;background:#2a6fdb;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);box-sizing:border-box}
+.btn{width:var(--s);height:var(--s);display:block}
+.circle{border-radius:50%;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);box-sizing:border-box;background:linear-gradient(160deg,#0F1922 0%,#163B3B 45%,#268F79 100%);display:grid;place-items:center}
+.circle svg{width:70%;height:70%}
+.pair{display:flex;gap:12px;align-items:center}
+.diamond svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.3));width:100%;height:100%;overflow:visible}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F1922"/><stop offset=".38" stop-color="#12282D"/><stop offset=".55" stop-color="#163B3B"/>
+      <stop offset=".73" stop-color="#1B564F"/><stop offset=".9" stop-color="#227968"/><stop offset="1" stop-color="#268F79"/>
+    </linearGradient>
+    <!-- the logo's "i", turned into the accessibility person -->
+    <g id="person" fill="#fff">
+      <path d="M24 4.6 28 8.6 24 12.6 20 8.6Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M11.5 15.2Q24 19.2 36.5 15.2" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      <rect x="20.2" y="16.4" width="7.6" height="12.4" rx="1.6"/>
+      <path d="M20.9 28v7.4M24 28v10.4M27.1 28v5.6" stroke="#fff" stroke-width="2" fill="none"/>
+      <circle cx="20.9" cy="37.2" r="1.8" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="24" cy="40.2" r="1.8" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="27.1" cy="35.4" r="1.8" fill="none" stroke="#fff" stroke-width="1.5"/>
+    </g>
+    <linearGradient id="g2" x1="6" y1="2" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F1922"/><stop offset=".45" stop-color="#1B564F"/><stop offset="1" stop-color="#2FB08F"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<template id="A"><!-- diamond tile like the logo -->
+<span class="btn diamond"><svg viewBox="0 0 48 48"><path d="M20.6 3.4Q24 0 27.4 3.4L44.6 20.6Q48 24 44.6 27.4L27.4 44.6Q24 48 20.6 44.6L3.4 27.4Q0 24 3.4 20.6Z" fill="url(#g)" stroke="#fff" stroke-width="1.6"/><use href="#person"/></svg></span>
+</template>
+<template id="B"><!-- circle, gradient -->
+<span class="btn circle"><svg viewBox="5 2 38 42"><use href="#person"/></svg></span>
+</template>
+<template id="C"><!-- circle, three tiles N i T; the i is the person -->
+<span class="btn circle" style="background:#fff;border-color:#e3ebe8"><svg viewBox="0 0 48 48" style="width:92%;height:92%">
+  <g transform="translate(24 13.5) scale(.5) translate(-24 -24)"><path d="M20.6 3.4Q24 0 27.4 3.4L44.6 20.6Q48 24 44.6 27.4L27.4 44.6Q24 48 20.6 44.6L3.4 27.4Q0 24 3.4 20.6Z" fill="url(#g)"/><use href="#person"/></g>
+  <g transform="translate(13 25) scale(.5) translate(-24 -24)"><path d="M20.6 3.4Q24 0 27.4 3.4L44.6 20.6Q48 24 44.6 27.4L27.4 44.6Q24 48 20.6 44.6L3.4 27.4Q0 24 3.4 20.6Z" fill="url(#g)"/><text x="24" y="31" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20" fill="#fff">N</text></g>
+  <g transform="translate(35 25) scale(.5) translate(-24 -24)"><path d="M20.6 3.4Q24 0 27.4 3.4L44.6 20.6Q48 24 44.6 27.4L27.4 44.6Q24 48 20.6 44.6L3.4 27.4Q0 24 3.4 20.6Z" fill="url(#g)"/><text x="24" y="31" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20" fill="#fff">T</text></g>
+</svg></span>
+</template>
+
+<template id="A2"><span class="btn diamond"><svg viewBox="0 0 48 48"><path d="M20.6 3.4Q24 0 27.4 3.4L44.6 20.6Q48 24 44.6 27.4L27.4 44.6Q24 48 20.6 44.6L3.4 27.4Q0 24 3.4 20.6Z" fill="url(#g2)" stroke="#fff" stroke-width="1.6"/><use href="#person"/></svg></span></template>
+<template id="B2"><span class="btn circle" style="background:linear-gradient(145deg,#0F1922 0%,#1B564F 45%,#2FB08F 100%)"><svg viewBox="5 2 38 42"><use href="#person"/></svg></span></template>
+<template id="B3"><span class="btn circle" style="background:linear-gradient(145deg,#0F1922 0%,#1B564F 45%,#2FB08F 100%)"><svg viewBox="0 0 48 48" style="width:100%;height:100%"><path d="M21.5 6.5Q24 4 26.5 6.5L41.5 21.5Q44 24 41.5 26.5L26.5 41.5Q24 44 21.5 41.5L6.5 26.5Q4 24 6.5 21.5Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/><g transform="translate(24 24) scale(.78) translate(-24 -23.5)"><use href="#person"/></g></svg></span></template>
+<div id="out"></div>
+<script>
+var out = document.getElementById("out");
+["", "bg-img"].forEach(function (bg) {
+  ["A2", "B2", "B3"].forEach(function (v) {
+    var r = document.createElement("div"); r.className = "row " + bg;
+    r.innerHTML = "<h3>" + v + "</h3>";
+    [64, 44, 36].forEach(function (s) {
+      var p = document.createElement("div"); p.className = "pair"; p.style.setProperty("--s", s + "px");
+      p.innerHTML = '<span class="isharat"></span>' + document.getElementById(v).innerHTML;
+      r.appendChild(p);
+    });
+    out.appendChild(r);
+  });
+});
+</script>
+</body></html>
