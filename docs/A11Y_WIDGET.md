@@ -25,7 +25,7 @@ and cached, so the cost is low. With `defer` it works the same, a moment later.
 | `data-color` | accent colour of the panel (keep white text readable on it); given alone, the button takes it too, flat | `#1F7361` |
 | `data-gradient` | the button's gradient, 2 or more comma-separated colours | the N.I.T logo's: `#0F1922,#1B564F,#2A9D82` |
 | `data-credit` | `off` hides the small "by N.I.T" link | on |
-| `data-beside` | CSS selector of another floating button to stand next to (same row, same size, on its side facing the middle of the screen); follows it when it loads late, resizes or is dragged | — |
+| `data-beside` | CSS selector of another floating button to stand next to (same row, same size, on its side facing the middle of the screen); follows it when it loads late, resizes, is dragged, or moves after a click / CSS transition (e.g. a side drawer opening) | — |
 | `data-gap` | space between the two buttons, px | `12` |
 
 **Where it runs.** nitg-eg.com only *serves* the file: the site itself keeps

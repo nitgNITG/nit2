@@ -418,6 +418,37 @@ describe("data-beside: next to another floating button (Isharat on nitg-eg.com)"
         expect(css("--b")).toBe("100px");
     });
 
+    it("follows the other button when a parent moves it (a side drawer opening), after the click", async () => {
+        const H = window.innerHeight;
+        const other = otherButton({ left: 20, bottom: H - 20, size: 48 });
+        boot({ attrs });
+        document.body.appendChild(other.el);
+        await tick();
+        expect(css("--x")).toBe("80px"); // 20 + 48 + 12
+        // London Academy: the drawer's class on #page moves the social button by CSS;
+        // the button itself changes no attribute, so only the click tells us.
+        const r = other.el.getBoundingClientRect;
+        other.el.getBoundingClientRect = () => ({ ...r(), left: 305, right: 353 }) as DOMRect;
+        await tick();
+        expect(css("--x")).toBe("80px");
+        document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await new Promise((done) => setTimeout(done, 450));
+        expect(css("--x")).toBe("365px"); // 305 + 48 + 12
+    });
+
+    it("looks again when a CSS transition ends", async () => {
+        const H = window.innerHeight;
+        const other = otherButton({ left: 20, bottom: H - 20, size: 48 });
+        boot({ attrs });
+        document.body.appendChild(other.el);
+        await tick();
+        const r = other.el.getBoundingClientRect;
+        other.el.getBoundingClientRect = () => ({ ...r(), left: 120, right: 168 }) as DOMRect;
+        document.body.dispatchEvent(new Event("transitionend", { bubbles: true }));
+        await new Promise((done) => setTimeout(done, 450));
+        expect(css("--x")).toBe("180px");
+    });
+
     it("goes back to its own corner when the other button is removed", async () => {
         const H = window.innerHeight;
         const other = otherButton({ left: 20, bottom: H - 20, size: 48 });

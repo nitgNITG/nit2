@@ -31,7 +31,7 @@
     "use strict";
     if (window.NitA11y && window.NitA11y.version) return; // loaded twice
 
-    var VERSION = "1.1.0";
+    var VERSION = "1.1.1";
     var KEY = "nit_a11y_v1";
     var ATTR = "data-nit-a11y";
     var root = document.documentElement;
@@ -1442,6 +1442,17 @@
         setPlacement();
     }
 
+    // The other button can move with no change of its own: a parent's class moves
+    // it (a side drawer opening pushes it along). Look again after a click and
+    // after a CSS transition — once on the next frame, once when it has settled.
+    var followTimer = null;
+    function followSoon() {
+        if (!besideEl) return;
+        (window.requestAnimationFrame || setTimeout)(placeBeside);
+        clearTimeout(followTimer);
+        followTimer = setTimeout(placeBeside, 400);
+    }
+
     function mount() {
         if (host || !document.body) return;
         host = document.createElement("div");
@@ -1487,6 +1498,8 @@
         ensureSvg();
         placeBeside();
         on(window, "resize", placeBeside);
+        on(document, "click", followSoon, true);
+        on(document, "transitionend", followSoon, true);
         // A framework re-render (e.g. React hydration) may drop nodes it did not
         // create; put ours back. Language/direction switches re-render the labels.
         watch(document.body, { childList: true }, function () {
@@ -1508,6 +1521,7 @@
         stopSpeech();
         if (mediaObserver) { mediaObserver.disconnect(); mediaObserver = null; }
         if (besideObs) { besideObs.disconnect(); besideObs = null; }
+        clearTimeout(followTimer);
         besideEl = placed = null;
         ["nit-a11y-host", "nit-a11y-css", "nit-a11y-vars", "nit-a11y-svg"].forEach(function (id) {
             var el = document.getElementById(id);
