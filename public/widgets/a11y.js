@@ -1,8 +1,8 @@
 /*!
- * N.I.T accessibility widget (nit-a11y) — https://nitg-eg.com/widgets/a11y.js
+ * N.I.T accessibility widget (nit-a11y) — https://www.nitg-eg.com/widgets/a11y.js
  *
  * One line on any site:
- *   <script src="https://nitg-eg.com/widgets/a11y.js" defer></script>
+ *   <script src="https://www.nitg-eg.com/widgets/a11y.js" defer></script>
  * (In <head> without `defer` the saved choices are applied before first paint.)
  *
  * Optional attributes on that <script> tag:

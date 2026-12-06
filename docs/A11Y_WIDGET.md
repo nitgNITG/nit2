@@ -7,8 +7,11 @@ Tests: `tests/a11yWidget.test.ts`. Try it: `/widgets/demo.html`.
 ## Embed
 
 ```html
-<script src="https://nitg-eg.com/widgets/a11y.js" defer></script>
+<script src="https://www.nitg-eg.com/widgets/a11y.js" defer></script>
 ```
+
+Use `www.`: the bare domain redirects, and a font request redirected to another
+origin loses its CORS header, so the dyslexia font would not load.
 
 Put it in `<head>` **without** `defer` when you can: the saved choices are then
 applied before the first paint (no flash of the default page). The file is small
@@ -25,14 +28,17 @@ and cached, so the cost is low. With `defer` it works the same, a moment later.
 | `data-beside` | CSS selector of another floating button to stand next to (same row, same size, on its side facing the middle of the screen); follows it when it loads late, resizes or is dragged | — |
 | `data-gap` | space between the two buttons, px | `12` |
 
-nitg-eg.com itself (`app/[locale]/layout.tsx`) keeps Isharat and puts ours beside it:
+**Where it runs.** nitg-eg.com only *serves* the file: the site itself keeps
+Isharat alone and does not load ours (decision 2026-12-06). First site: London
+Academy (laeuk.com), in place of its theme's six-choice panel. A site that also
+has Isharat stands ours beside it:
 
 ```html
-<script src="/widgets/a11y.js" defer data-beside="#isharat-widget-trigger-button"
+<script src="https://www.nitg-eg.com/widgets/a11y.js" defer data-beside="#isharat-widget-trigger-button"
         data-side="left" data-offset="96" data-credit="off"></script>
 ```
 
-`data-offset="96"` is where it waits until Isharat (loaded on first interaction) appears.
+`data-offset="96"` is where it waits until Isharat (if it loads late) appears.
 
 Any element with `data-nit-a11y-open` opens the panel, e.g. a footer link
 «أدوات الإتاحة». JavaScript API: `NitA11y.open() / open("structure") / close() / reset()
