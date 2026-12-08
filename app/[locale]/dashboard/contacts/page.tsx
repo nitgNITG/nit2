@@ -37,11 +37,12 @@ const PAGE_LABELS: Record<string, string> = {
 
 const Contacts = () => {
     const [activeStage, setActiveStage] = useState('');
+    const [waVerifiedOnly, setWaVerifiedOnly] = useState(false);
     const [summary, setSummary] = useState<any>(null);
 
-    useEffect(() => {
-        axios.get('/api/contact?summary=1').then(r => setSummary(r.data)).catch(() => {});
-    }, []);
+    const loadSummary = () => { axios.get('/api/contact?summary=1').then(r => setSummary(r.data)).catch(() => {}); };
+    useEffect(loadSummary, []);
+    const spamView = activeStage === 'spam';
 
     return (
         <div className='dashboard-container py-5 lg:py-10 space-y-6'>
@@ -173,10 +174,37 @@ const Contacts = () => {
                         {s.label}
                     </button>
                 ))}
+                {/* WhatsApp-verified only (contact form's reverse WhatsApp verification) */}
+                <button
+                    aria-pressed={waVerifiedOnly}
+                    onClick={() => setWaVerifiedOnly(v => !v)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all
+                        ${waVerifiedOnly
+                            ? 'border-[#1E7D67] ring-2 ring-[#1E7D67]/30 bg-green-100 text-green-800'
+                            : 'border-gray-200 bg-white text-gray-500 hover:border-gray-400'}`}
+                >
+                    ✓ WhatsApp verified
+                </button>
+                {/* Spam (lib/contactSpam.ts) — kept out of every other list and count */}
+                <button
+                    aria-pressed={spamView}
+                    onClick={() => setActiveStage(spamView ? '' : 'spam')}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all
+                        ${spamView
+                            ? 'border-red-400 ring-2 ring-red-300/40 bg-red-50 text-red-700'
+                            : 'border-gray-200 bg-white text-gray-500 hover:border-gray-400'}`}
+                >
+                    🚫 Spam{summary?.spam ? ` (${summary.spam})` : ''}
+                </button>
             </div>
 
             {/* ContactRows — renders table on desktop, cards on mobile */}
-            <ContactRows stageFilter={activeStage} />
+            <ContactRows
+                stageFilter={spamView ? '' : activeStage}
+                waFilter={waVerifiedOnly && !spamView ? 'verified' : ''}
+                spamOnly={spamView}
+                onChanged={loadSummary}
+            />
         </div>
     );
 };

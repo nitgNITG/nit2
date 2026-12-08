@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react'
+import { browserStorage, leadSourceFields } from '@/lib/attribution';
 import { useForm } from 'react-hook-form'
 import ErrorMsg from './ErrorMsg';
 import toast from 'react-hot-toast';
@@ -7,6 +8,7 @@ import axios from 'axios';
 import { LoadingIcon } from './icons';
 import { useTranslations, useLocale } from 'next-intl';
 import clsx from 'clsx';
+import { trackLead } from '@/lib/leadTracking';
 
 const inputCls = 'w-full py-2 rounded-lg outline-none px-3 bg-white';
 const selectCls = 'w-full py-2 rounded-lg outline-none px-3 bg-white appearance-none cursor-pointer';
@@ -23,38 +25,55 @@ const COUNTRY_CODES = [
     { code: 'other', flag: '🌍', name: '...' },
 ];
 
-/** Capture UTM params + referrer from the browser */
+type WhatsappVerify = { url: string; code: string };
+
+/** The API's optional `whatsappVerify` (only when WhatsApp verification is on) — only a real wa.me link is used. */
+function readWhatsappVerify(data: any): WhatsappVerify | null {
+    const v = data?.whatsappVerify;
+    if (!v || typeof v.url !== 'string' || typeof v.code !== 'string') return null;
+    return v.url.startsWith('https://wa.me/') ? { url: v.url, code: v.code } : null;
+}
+
+/** Lead source: the visit's landing touch (lib/attribution), read when the form mounts. */
 function useTrackingData() {
-    const [tracking, setTracking] = useState({
-        sourcePage: '',
-        sourceRef: '',
-        utmSource: '',
-        utmMedium: '',
-        utmCampaign: '',
+    const [tracking, setTracking] = useState<ReturnType<typeof leadSourceFields>>({
+        sourcePage: '', landingPage: '', sourceRef: '', utmSource: undefined, utmMedium: undefined, utmCampaign: undefined,
     });
-
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        setTracking({
-            sourcePage:  window.location.pathname,
-            sourceRef:   document.referrer ? new URL(document.referrer).hostname : 'direct',
-            utmSource:   params.get('utm_source')   ?? '',
-            utmMedium:   params.get('utm_medium')   ?? '',
-            utmCampaign: params.get('utm_campaign') ?? '',
-        });
+        setTracking(leadSourceFields(browserStorage(), window.location, document.referrer));
     }, []);
-
     return tracking;
 }
 
-const ContactForm = () => {
+/**
+ * The signed token the contact API expects (lib/contactSpam.ts), fetched when the
+ * form renders; `renew` gets a fresh one after a submission. If the fetch fails
+ * the form still posts, without a token — the API only counts that against it
+ * alongside another sign of a bot.
+ */
+function useFormToken() {
+    const [token, setToken] = useState('');
+    const renew = React.useCallback(() => {
+        Promise.resolve()
+            .then(() => axios.get('/api/contact/token'))
+            .then((res) => setToken(typeof res?.data?.token === 'string' ? res.data.token : ''))
+            .catch(() => setToken(''));
+    }, []);
+    useEffect(() => { renew(); }, [renew]);
+    return { token, renew };
+}
+
+/** `leadType` says which lead a successful submit counts as (the get-quote page reuses this form). */
+const ContactForm = ({ leadType = 'contact_submit' }: { leadType?: 'contact_submit' | 'quote_submit' }) => {
     const t = useTranslations('contact.form');
     const locale = useLocale();
     const isAr = locale === 'ar';
     const [loading, setLoading] = useState(false);
     const [dialCode, setDialCode] = useState('+20');
     const [customDial, setCustomDial] = useState('');
+    const [waVerify, setWaVerify] = useState<WhatsappVerify | null>(null);
     const tracking = useTrackingData();
+    const formToken = useFormToken();
     const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm();
 
     // Prefill subject + message when arrived from a "Contact us" plan card
@@ -88,19 +107,22 @@ const ContactForm = () => {
                 ...formData,
                 phone: resolvedDial ? `${resolvedDial}${formData.phone}` : formData.phone,
                 // tracking
-                sourcePage:  tracking.sourcePage,
-                sourceRef:   tracking.sourceRef,
-                utmSource:   tracking.utmSource   || undefined,
-                utmMedium:   tracking.utmMedium   || undefined,
-                utmCampaign: tracking.utmCampaign || undefined,
+                ...tracking,
+                locale, // language of the prefilled WhatsApp verification message
+                formToken: formToken.token,
             };
             const { data } = await axios.post('/api/contact', payload);
             toast.success(data.message as string);
+            setWaVerify(readWhatsappVerify(data));
+            trackLead(leadType);
             reset();
+            formToken.renew();
             setDialCode('+20');
             setCustomDial('');
         } catch (error: any) {
-            toast.error(error?.response?.data?.message || 'There is an Error');
+            toast.error(error?.response?.data?.code === 'invalid_phone'
+                ? t('phone.invalid')
+                : error?.response?.data?.message || 'There is an Error');
         } finally {
             setLoading(false);
         }
@@ -288,6 +310,31 @@ const ContactForm = () => {
                         </span>
                     </button>
                 </div>
+
+                {/* ── WhatsApp verification (only when the API asks for it) ── */}
+                {waVerify && (
+                    <section
+                        aria-labelledby='wa-verify-title'
+                        className='bg-white border-2 border-[#25D366] rounded-lg p-5 text-center space-y-3'
+                    >
+                        <h3 id='wa-verify-title' className='font-bold text-lg text-[#0B2923]'>{t('waVerify.title')}</h3>
+                        <p className='text-sm text-gray-600'>{t('waVerify.body')}</p>
+                        <a
+                            href={waVerify.url}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            data-lead-ignore
+                            className='inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5A] text-white font-bold px-6 py-3 rounded-md transition-colors'
+                        >
+                            <svg viewBox='0 0 24 24' aria-hidden='true' className='w-5 h-5 fill-white'><path d='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z'/></svg>
+                            {t('waVerify.btn')}
+                        </a>
+                        <p className='text-xs text-gray-500'>
+                            {t('waVerify.code')}{' '}
+                            <span dir='ltr' className='font-mono font-bold text-sm text-[#0B2923] select-all'>{waVerify.code}</span>
+                        </p>
+                    </section>
+                )}
             </div>
         </form>
     );

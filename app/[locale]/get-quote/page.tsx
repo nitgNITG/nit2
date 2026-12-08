@@ -4,7 +4,12 @@ import Footer from '../components/Footer'
 import ContactForm from '../components/ContactForm'
 import { useTranslations } from 'next-intl'
 
-const GetQuotePage = () => {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+const GetQuotePage = ({ params: { locale } }: { params: { locale: string } }) => {
+    unstable_setRequestLocale(locale);
     const t = useTranslations('getQuote');
 
     const trustBadges = [t('trust1'), t('trust2'), t('trust3')];
@@ -16,7 +21,7 @@ const GetQuotePage = () => {
     ];
 
     const stats = [
-        { num: '12+', label: t('stat1') },
+        { num: '13+', label: t('stat1') },
         { num: '150+', label: t('stat2') },
         { num: '24h', label: t('stat3') },
         { num: '100%', label: t('stat4') },
@@ -102,7 +107,7 @@ const GetQuotePage = () => {
 
                     {/* Form */}
                     <div className='lg:col-span-3'>
-                        <ContactForm />
+                        <ContactForm leadType='quote_submit' />
                     </div>
                 </div>
             </section>

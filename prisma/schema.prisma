@@ -116,6 +116,7 @@ model Contact {
   pain                 String?
   // Traffic tracking
   sourcePage           String? // page where form was submitted (/contact | /moodle-lms | /)
+  landingPage          String? // first page of the visit (lib/attribution.ts) — where the lead really came in
   sourceRef            String? // document.referrer (e.g. google.com)
   utmSource            String? // ?utm_source=
   utmMedium            String? // ?utm_medium=
@@ -128,6 +129,18 @@ model Contact {
   notes                String?
   isReaded             Boolean   @default(false)
   createdAt            DateTime  @default(now())
+  // WhatsApp reverse verification (lib/whatsappVerify.ts, app/api/whatsapp/webhook).
+  // Optional on purpose: leads saved before this field existed have no value in
+  // Mongo, and Prisma refuses to read a document missing a *required* field.
+  // null / missing = "none".
+  waStatus     String?   @default("none")   // "none" | "pending" | "verified"
+  waCode       String?   // one-time code the visitor sends us; cleared once verified
+  waNumber     String?   // sender's number as WhatsApp reports it (digits, e.g. 9665…)
+  waVerifiedAt DateTime?
+  // Contact-form spam (lib/contactSpam.ts). Optional so leads saved before it read.
+  // Spam is kept, flagged, out of the leads list, until deleted or marked "not spam".
+  spam         Boolean?
+  spamReasons  String[] // random_text | too_fast | bad_token | invalid_phone | no_token | … | manual
   // ── AI agent (all optional so existing rows still read) ──
   company              String?
   orgType              String? // individual | company | government | education
@@ -149,6 +162,23 @@ model Contact {
   @@index([nextFollowUpAt])
   @@index([whatsapp])
   @@index([email])
+}
+
+// First-party lead tracking (app/api/track): one row per WhatsApp / phone click
+// or contact / quote form submit. Deliberately no personal data — no IP, no user
+// agent, nothing typed into the form.
+model LeadEvent {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  type         String   // "whatsapp_click" | "phone_click" | "contact_submit" | "quote_submit"
+  page         String   // pathname, e.g. /ar/our-services/moodle-lms
+  locale       String   // "ar" | "en"
+  referrerHost String?  // document.referrer host (e.g. www.google.com)
+  utmSource    String?
+  utmMedium    String?
+  utmCampaign  String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model ServicePlan {

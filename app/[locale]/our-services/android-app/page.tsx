@@ -15,7 +15,12 @@ import SocialMedia from '../../components/SocialMedia'
 import DownSide from '../../components/DownSide'
 import ScrollReveal from '../../components/ScrollReveal'
 
-export default function AndroidPage() {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+export default function AndroidPage({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
     return (
         <div className='overflow-y-hidden'>
             <FAQSchema page="android" />

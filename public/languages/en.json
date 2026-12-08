@@ -165,7 +165,7 @@
         "subTitle": {
             "start": "We build custom software: Moodle platforms, delivery & restaurant apps, online stores & loyalty systems",
             "heroword": "for governments, businesses & stores",
-            "end": "Saudi Arabia • UAE • Qatar • Kuwait • Egypt — trusted partner since 2013"
+            "end": "Saudi Arabia • UAE • Qatar • Kuwait • Egypt • UK • Canada — trusted partner since 2013"
         },
         "btn": "Get a Quote — within 24 Hours",
         "btnWa": "Free WhatsApp Consultation",
@@ -219,7 +219,7 @@
         "desc": "Step into digital transformation with a company that has delivered 150+ successful projects. Whether you're building an LMS for your university or an eCommerce app for your business — we offer the right solution at the right price, delivered on time.",
         "more": {
             "item1": "Moodle LMS from $2,000 — eCommerce app from $3,000",
-            "item2": "Specialized team with 12+ years in the Gulf & Arab market",
+            "item2": "Specialized team with 13+ years in the Gulf & Arab market",
             "item3": "Full handover with 1-year warranty and team training included",
             "desc": "Looking for a tech partner who truly understands the Arab market? N.I.T is the first choice for universities and companies in Saudi Arabia, UAE, Qatar, Kuwait and Egypt. Our engineers build platforms and apps that deliver real results — with ongoing post-launch support."
         },
@@ -237,7 +237,7 @@
         "form": {
             "name":    { "label": "Name",    "error": "Please enter your name" },
             "email":   { "label": "Email",   "error": "Please enter your email" },
-            "phone":   { "label": "Phone / WhatsApp", "error": "Phone number is required", "other": "Other" },
+            "phone":   { "label": "Phone / WhatsApp", "error": "Phone number is required", "other": "Other", "invalid": "This phone number doesn't look right — please check the number and country code" },
             "subject": { "label": "Subject", "error": "Please enter the subject" },
             "message": { "label": "Message", "error": "Please enter the message" },
             "country": {
@@ -298,7 +298,13 @@
             },
             "pain": { "label": "What is your biggest challenge right now? (optional)", "placeholder": "Describe the problem or opportunity you want to address..." },
             "btn": "Send",
-            "qualify": "Help us understand your needs better"
+            "qualify": "Help us understand your needs better",
+            "waVerify": {
+                "title": "Confirm your number on WhatsApp so we can reply faster",
+                "body": "Tap the button and send the ready-made message as it is — it takes seconds.",
+                "btn": "Confirm on WhatsApp",
+                "code": "Or send us this code on WhatsApp:"
+            }
         }
     },
     "footer": {
@@ -377,7 +383,7 @@
         "trust1": "✓ Free quote",
         "trust2": "✓ No obligation",
         "trust3": "✓ Reply within 24 hours",
-        "why1": "12+ years in e-learning platforms",
+        "why1": "13+ years in e-learning platforms",
         "why2": "Live eCommerce apps in app stores",
         "why3": "Serving Egypt & the Gulf region",
         "why4": "Fast delivery, high quality",

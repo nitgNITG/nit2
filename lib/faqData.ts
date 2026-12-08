@@ -18,7 +18,7 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
             },
             {
                 q: 'كم سنة خبرة شركة N.I.T في البرمجة؟',
-                a: 'تأسست شركة N.I.T عام 2013، ولدينا أكثر من 12 سنة خبرة في تطوير المنصات التعليمية وتطبيقات التجارة الإلكترونية. نفذنا أكثر من 150 مشروعاً ناجحاً للجامعات والشركات في الخليج ومصر.',
+                a: 'تأسست شركة N.I.T عام 2013، ولدينا أكثر من 13 سنة خبرة في تطوير المنصات التعليمية وتطبيقات التجارة الإلكترونية. نفذنا أكثر من 150 مشروعاً ناجحاً للجامعات والشركات في الخليج ومصر.',
             },
             {
                 q: 'هل يوجد ضمان بعد تسليم المشروع؟',
@@ -38,7 +38,7 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
             },
             {
                 q: 'How many years of experience does N.I.T have?',
-                a: 'N.I.T was founded in 2013 and has 12+ years of experience in LMS platform and eCommerce app development. We have successfully delivered 150+ projects for universities and businesses across the Gulf and Egypt.',
+                a: 'N.I.T was founded in 2013 and has 13+ years of experience in LMS platform and eCommerce app development. We have successfully delivered 150+ projects for universities and businesses across the Gulf and Egypt.',
             },
             {
                 q: 'Is there a warranty after project delivery?',

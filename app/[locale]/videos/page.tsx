@@ -8,6 +8,7 @@ import Footer from '../components/Footer'
 import ScrollReveal from '../components/ScrollReveal'
 import { DEFAULT_VIDEO_CATEGORIES, type CategoryItem } from '@/lib/videos'
 
+import { unstable_setRequestLocale } from "next-intl/server";
 export const revalidate = 60 // regenerate every minute
 
 async function getVideos(): Promise<VideoData[]> {
@@ -60,6 +61,7 @@ async function getCategories(): Promise<CategoryItem[]> {
 }
 
 export default async function VideosPage({ params }: { params: { locale: string } }) {
+    unstable_setRequestLocale(params.locale);
     const locale = params?.locale || 'ar'
     const isAr = locale === 'ar'
     const [videos, categories] = await Promise.all([getVideos(), getCategories()])

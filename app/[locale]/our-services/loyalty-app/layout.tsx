@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata({
     params: { locale },
@@ -13,16 +14,10 @@ export async function generateMetadata({
         description: isAr
             ? "تطوير برامج ولاء العملاء وأنظمة النقاط والمكافآت في مصر والخليج — تطبيق نقاط وكوبونات وبطاقات عضوية رقمية مع لوحة تحليلات وتكامل نقاط البيع."
             : "Customer loyalty program & rewards app development in Egypt & the Gulf — points, coupons and digital membership cards with an analytics dashboard and POS integration.",
-        alternates: {
-            canonical: `https://www.nitg-eg.com/${locale}/our-services/loyalty-app`,
-            languages: {
-                ar: "https://www.nitg-eg.com/ar/our-services/loyalty-app",
-                en: "https://www.nitg-eg.com/en/our-services/loyalty-app",
-            },
-        },
+        alternates: localeAlternates(locale, "/our-services/loyalty-app"),
         openGraph: {
-            title: "Customer Loyalty & Rewards App Development | N.I.T Egypt",
-            description: "Loyalty apps with points, coupons, digital cards and a CRM analytics dashboard. Built in Egypt since 2013.",
+            title: isAr ? "تطوير أنظمة ولاء العملاء والنقاط والمكافآت | N.I.T Egypt" : "Customer Loyalty & Rewards App Development | N.I.T Egypt",
+            description: isAr ? "تطوير برامج ولاء العملاء وأنظمة النقاط والمكافآت في مصر والخليج — تطبيق نقاط وكوبونات وبطاقات عضوية رقمية مع لوحة تحليلات وتكامل نقاط البيع." : "Loyalty apps with points, coupons, digital cards and a CRM analytics dashboard. Built in Egypt since 2013.",
             url: `https://www.nitg-eg.com/${locale}/our-services/loyalty-app`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
@@ -30,8 +25,8 @@ export async function generateMetadata({
         },
         twitter: {
             card: "summary_large_image",
-            title: "Customer Loyalty & Rewards App Development | N.I.T Egypt",
-            description: "Points, coupons & rewards loyalty apps — built in Egypt since 2013.",
+            title: isAr ? "تطوير أنظمة ولاء العملاء والنقاط والمكافآت | N.I.T Egypt" : "Customer Loyalty & Rewards App Development | N.I.T Egypt",
+            description: isAr ? "تطوير برامج ولاء العملاء وأنظمة النقاط والمكافآت في مصر والخليج — تطبيق نقاط وكوبونات وبطاقات عضوية رقمية مع لوحة تحليلات وتكامل نقاط البيع." : "Points, coupons & rewards loyalty apps — built in Egypt since 2013.",
         },
     };
 }

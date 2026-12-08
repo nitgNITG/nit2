@@ -15,11 +15,38 @@ const nextConfig = {
         serverComponentsExternalPackages: ['prismamysql'],
     },
     async redirects() {
-        return MOVED_SERVICE_SLUGS.map((slug) => ({
-            source: `/:locale(ar|en)/${slug}`,
-            destination: `/:locale/our-services/${slug}`,
-            permanent: true,
-        }));
+        return [
+            ...MOVED_SERVICE_SLUGS.map((slug) => ({
+                source: `/:locale(ar|en)/${slug}`,
+                destination: `/:locale/our-services/${slug}`,
+                permanent: true,
+            })),
+            // Article content links to /contact-us, which never existed (404).
+            { source: '/:locale(ar|en)/contact-us', destination: '/:locale/contact', permanent: true },
+        ];
+    },
+    // dev.nitg-eg.com runs the dev copy (nit2) and was being indexed next to the real
+    // site. A noindex header (not a robots.txt Disallow, which would hide the noindex
+    // from Google) keeps it out. Matches only that exact host, so www / the apex / the
+    // academy subdomains are never affected — even behind a proxy that rewrites Host.
+    async headers() {
+        return [
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: 'dev\\.nitg-eg\\.com' }],
+                headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+            },
+            // The accessibility widget (public/widgets/a11y.js) is embedded on other
+            // sites; browsers load a cross-origin @font-face only with CORS, so the
+            // dyslexia font it ships with needs this header to work there.
+            {
+                source: '/widgets/fonts/:file*',
+                headers: [
+                    { key: 'Access-Control-Allow-Origin', value: '*' },
+                    { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+                ],
+            },
+        ];
     },
     async rewrites() {
         return [

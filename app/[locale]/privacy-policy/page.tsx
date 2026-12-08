@@ -1,11 +1,16 @@
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
 export default function PrivacyPolicyPage({
     params: { locale },
 }: {
     params: { locale: string };
 }) {
+    unstable_setRequestLocale(locale);
     const isAr = locale === "ar";
     const dir = isAr ? "rtl" : "ltr";
 

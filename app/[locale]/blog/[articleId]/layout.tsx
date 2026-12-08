@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import prisma from "@/prisma/client";
-import { isScheduled } from "@/lib/blog";
+import { isThinArticle } from "@/lib/blog";
+import { getArticle } from "./getArticle";
+import { localeAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata({
     params: { articleId, locale },
@@ -8,23 +9,11 @@ export async function generateMetadata({
     params: { articleId: string; locale: string };
 }): Promise<Metadata> {
     try {
-        // Look up by slug first (new SEO-friendly URLs), then fall back to id
-        let decoded = articleId;
-        try { decoded = decodeURIComponent(articleId); } catch { /* already decoded */ }
-
-        let article = await prisma.article.findFirst({
-            where: { slug: decoded },
-            select: { slug: true, title: true, titleEn: true, metaDesc: true, metaDescEn: true, img: true, publishedAt: true },
-        }).catch(() => null);
-        if (!article) {
-            article = await prisma.article.findUnique({
-                where: { id: articleId },
-                select: { slug: true, title: true, titleEn: true, metaDesc: true, metaDescEn: true, img: true, publishedAt: true },
-            }).catch(() => null);
-        }
+        // Shared per-request lookup (slug first, then id) — the page reuses the same result.
+        const article = await getArticle(articleId);
 
         // A scheduled article doesn't exist for visitors yet — don't leak its title.
-        if (!article || isScheduled(article.publishedAt)) {
+        if (!article) {
             return { title: "Article | N.I.T Egypt Blog" };
         }
 
@@ -39,13 +28,8 @@ export async function generateMetadata({
         return {
             title,
             description,
-            alternates: {
-                canonical: `https://www.nitg-eg.com/${locale}/blog/${canonical}`,
-                languages: {
-                    ar: `https://www.nitg-eg.com/ar/blog/${canonical}`,
-                    en: `https://www.nitg-eg.com/en/blog/${canonical}`,
-                },
-            },
+            alternates: localeAlternates(locale, `/blog/${canonical}`),
+            ...(isThinArticle(article) && { robots: { index: false, follow: true } }),
             openGraph: {
                 title,
                 description,

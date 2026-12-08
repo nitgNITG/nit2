@@ -46,3 +46,35 @@ describe("sitemap", () => {
         expect(urls.some((u) => u.endsWith("/blog/soon"))).toBe(false);
     });
 });
+
+describe("article structured data", () => {
+    const schema = async (locale: string) => {
+        const html = renderToStaticMarkup(await ArticlePage({ params: { articleId: "live", locale } }));
+        const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+        return JSON.parse(m![1])["@graph"];
+    };
+
+    it("describes the article as a BlogPosting published by N.I.T Egypt", async () => {
+        const [post] = await schema("ar");
+        expect(post).toMatchObject({
+            "@type": "BlogPosting",
+            headline: "منشور",
+            datePublished: "2026-10-01T00:00:00.000Z",
+            inLanguage: "ar",
+            image: "https://www.nitg-eg.com/uploads/articles/1.webp",
+            url: "https://www.nitg-eg.com/ar/blog/live",
+            publisher: { name: "N.I.T Egypt" },
+        });
+        expect(post.description).toBe("راجع مقال الشحن أولاً");
+    });
+
+    it("places it under Home › Blog in the breadcrumb, in the page's language", async () => {
+        const [, crumbs] = await schema("en");
+        expect(crumbs["@type"]).toBe("BreadcrumbList");
+        expect(crumbs.itemListElement.map((c: { name: string; item: string }) => [c.name, c.item])).toEqual([
+            ["Home", "https://www.nitg-eg.com/en"],
+            ["Blog", "https://www.nitg-eg.com/en/blog"],
+            ["منشور", "https://www.nitg-eg.com/en/blog/live"],
+        ]);
+    });
+});

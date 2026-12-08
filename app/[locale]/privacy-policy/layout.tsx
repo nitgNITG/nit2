@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata({
     params: { locale },
@@ -9,15 +10,9 @@ export async function generateMetadata({
     return {
         title: isAr ? "سياسة الخصوصية | N.I.T Egypt" : "Privacy Policy | N.I.T Egypt",
         description: isAr
-            ? "سياسة الخصوصية لشركة N.I.T Egypt — كيف نجمع بياناتك ونحميها ونستخدمها."
-            : "Privacy Policy for N.I.T Egypt — how we collect, protect, and use your data.",
-        alternates: {
-            canonical: `https://www.nitg-eg.com/${locale}/privacy-policy`,
-            languages: {
-                ar: "https://www.nitg-eg.com/ar/privacy-policy",
-                en: "https://www.nitg-eg.com/en/privacy-policy",
-            },
-        },
+            ? "سياسة الخصوصية لشركة N.I.T Egypt: البيانات التي نجمعها، وكيف نستخدمها ومع من نشاركها، وملفات تعريف الارتباط، وحقك في الاطلاع على بياناتك أو تصحيحها أو حذفها."
+            : "N.I.T Egypt privacy policy: the data we collect, how we use and share it, our use of cookies, and your right to access, correct or delete your data.",
+        alternates: localeAlternates(locale, "/privacy-policy"),
         robots: { index: true, follow: true },
     };
 }

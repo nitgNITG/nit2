@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, unstable_setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
 import "./globals.css";
@@ -8,6 +8,11 @@ import clsx from "clsx";
 import Script from "next/script";
 import SocialMedia from "./components/SocialMedia";
 import ChatWidgetLoader from "./components/ChatWidget/ChatWidgetLoader";
+import LeadClickTracker from "./components/LeadClickTracker";
+import GoogleAnalytics from "./components/GoogleAnalytics";
+import IsharatWidget from "./components/IsharatWidget";
+import CookieConsent from "./components/CookieConsent";
+import { siteVerification } from "@/lib/seoIntegrations";
 
 const cairo = Cairo({ subsets: ["latin", "arabic"], display: "swap" });
 
@@ -42,7 +47,13 @@ export const metadata: Metadata = {
     site: "@nitgEgypt",
   },
   robots: { index: true, follow: true },
+  // Search Console / Bing Webmaster / Yandex ownership tags — only those set in env.
+  verification: siteVerification(),
 };
+
+export function generateStaticParams() {
+  return [{ locale: "ar" }, { locale: "en" }];
+}
 
 export default async function LocaleLayout({
   children,
@@ -51,6 +62,9 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: { locale: string };
 }) {
+  // Lets every public page render statically (next-intl 3 reads the locale from the
+  // request otherwise, which forces each page to render per request).
+  unstable_setRequestLocale(locale);
   const messages = await getMessages();
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -58,11 +72,9 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-        <link rel="dns-prefetch" href="https://jswidget.isharat.net" />
-        {/* hreflang — tell Google about AR/EN alternates */}
-        <link rel="alternate" hrefLang="ar" href="https://www.nitg-eg.com/ar" />
-        <link rel="alternate" hrefLang="en" href="https://www.nitg-eg.com/en" />
-        <link rel="alternate" hrefLang="x-default" href="https://www.nitg-eg.com/ar" />
+        <link rel="dns-prefetch" href="https://ish-test-jswidget.testingserver.diginovia.dev" />
+        {/* hreflang comes from each page's metadata `alternates.languages` — a site-wide
+            pair here would tell crawlers every page's alternate is the home page. */}
       </head>
       <body
         className={clsx(
@@ -77,12 +89,19 @@ export default async function LocaleLayout({
           <SocialMedia />
           {/* AI assistant — loads after the page is idle; hidden on dashboard/payment/sign-in. */}
           <ChatWidgetLoader locale={locale} />
+          {/* First-party WhatsApp / tel: click tracking (renders nothing). */}
+          <LeadClickTracker />
+          {/* GA4 + Consent Mode v2; renders nothing without NEXT_PUBLIC_GA_MEASUREMENT_ID
+              and nothing on the dashboard / account / payment pages. */}
+          <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
           <Toaster
             toastOptions={{ position: "top-right" }}
             containerStyle={{ zIndex: 9999999 }}
           />
         </NextIntlClientProvider>
-        <Script
+        {/* Plain <script>, not next/script: JSON-LD must be in the server HTML, since
+            next/script injects it client-side where crawlers that don't run JS miss it. */}
+        <script
           id="org-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -103,6 +122,11 @@ export default async function LocaleLayout({
                 "Restaurant Apps & POS Systems",
                 "Customer Loyalty & Rewards Systems",
                 "Mobile App Development",
+                "Moodle",
+                "Learning management systems",
+                "E-learning platform development",
+                "E-commerce development",
+                "Arabic RTL",
               ],
               address: {
                 "@type": "PostalAddress",
@@ -111,15 +135,15 @@ export default async function LocaleLayout({
                 addressCountry: "EG",
               },
               contactPoint: [
-                { "@type": "ContactPoint", telephone: "+201091568240", contactType: "customer service", areaServed: ["EG", "SA", "AE", "KW", "QA"], availableLanguage: ["Arabic", "English"] },
-                { "@type": "ContactPoint", telephone: "+201149830855", contactType: "sales", areaServed: ["EG", "SA", "AE", "KW", "QA"], availableLanguage: ["Arabic", "English"] },
+                { "@type": "ContactPoint", telephone: "+201091568240", contactType: "customer service", areaServed: ["EG", "SA", "AE", "KW", "QA", "GB", "CA"], availableLanguage: ["Arabic", "English"] },
+                { "@type": "ContactPoint", telephone: "+201149830855", contactType: "sales", areaServed: ["EG", "SA", "AE", "KW", "QA", "GB", "CA"], availableLanguage: ["Arabic", "English"] },
               ],
               email: "info@nitg-eg.com",
               sameAs: ["https://www.facebook.com/nitgEgypt", "https://www.linkedin.com/company/nitgEgypt"],
             }),
           }}
         />
-        <Script
+        <script
           id="localbusiness-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -154,6 +178,8 @@ export default async function LocaleLayout({
                 { "@type": "Country", name: "United Arab Emirates" },
                 { "@type": "Country", name: "Kuwait" },
                 { "@type": "Country", name: "Qatar" },
+                { "@type": "Country", name: "United Kingdom" },
+                { "@type": "Country", name: "Canada" },
               ],
               priceRange: "$$",
               openingHours: "Mo-Fr 09:00-17:00",
@@ -168,13 +194,8 @@ export default async function LocaleLayout({
         <Script id="cf-web-analytics" strategy="afterInteractive">
           {`(function(){var t={"www.nitg-eg.com":"f8f5ad5cf83e4318bad0b316fa3df080","nitg-eg.com":"f8f5ad5cf83e4318bad0b316fa3df080","dev.nitg-eg.com":"541e854387564348986adbd1e207de55"}[location.hostname];if(!t)return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",JSON.stringify({token:t}));document.body.appendChild(s);})();`}
         </Script>
-        <Script
-          strategy="afterInteractive"
-          id="IsharatJSWidget"
-          data-icon="bottom-20,right-20"
-          data-key="68f64ee820c34"
-          src="https://jswidget.isharat.net/script-dga-kfu-v1.3.js"
-        />
+        <IsharatWidget />
+        <CookieConsent />
       </body>
     </html>
   );

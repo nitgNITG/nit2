@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>N.I.T — أدوات الإتاحة (تجربة)</title>
+<style>
+  body { margin: 0; font: 1rem/1.6 "Cairo", Tahoma, sans-serif; color: #1F2A27; background: #f7f9f8; }
+  header { background: #1F7361; color: #fff; padding: 24px 32px; }
+  header a { color: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 32px 120px; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatches span { width: 72px; height: 48px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 12px; }
+  .spin { display: inline-block; width: 28px; height: 28px; border: 4px solid #1F7361; border-top-color: transparent; border-radius: 50%; animation: s 1s linear infinite; vertical-align: middle; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  img { max-width: 100%; border-radius: 12px; }
+  button.cta { padding: 10px 18px; border-radius: 8px; border: 0; background: #1F7361; color: #fff; font: inherit; cursor: pointer; }
+  .hero { height: 120px; border-radius: 12px; background-size: cover; background-position: center; }
+</style>
+<script src="/widgets/a11y.js"></script>
+</head>
+<body>
+<header>
+  <h1>صفحة تجربة أدوات الإتاحة</h1>
+  <p>اللغة: <a href="#" id="sw">English</a> · <a href="#" data-nit-a11y-open>افتح أدوات الإتاحة من رابط</a></p>
+  <nav aria-label="القائمة الرئيسية"><a href="#text">النص</a> · <a href="#colors">الألوان</a> · <a href="#images">الصور</a> · <a href="#form">نموذج</a></nav>
+</header>
+<main>
+  <h2 id="text">نص للقراءة</h2>
+  <p>نطوّر برمجيات مخصصة: منصات Moodle، تطبيقات التوصيل والمطاعم، المتاجر الإلكترونية وأنظمة الولاء للحكومات والشركات والمتاجر. هذه فقرة طويلة لتجربة حجم النص، التباعد بين الأسطر والكلمات، والمحاذاة.</p>
+  <p lang="en" dir="ltr">An English paragraph inside the Arabic page, to check that letter spacing applies here and not to the Arabic text around it. Read more on <a href="https://nitg-eg.com">our website</a>.</p>
+  <ul><li>رابط: <a href="#">سياسة الخصوصية</a></li><li>رابط: <a href="#">تواصل معنا</a></li></ul>
+  <p><button class="cta">زرار تجربة</button> <span class="spin" aria-hidden="true"></span> حركة مستمرة</p>
+
+  <h2 id="colors">ألوان</h2>
+  <div class="swatches">
+    <span style="background:#d62728">أحمر</span><span style="background:#2ca02c">أخضر</span>
+    <span style="background:#1f77b4">أزرق</span><span style="background:#ff7f0e">برتقالي</span>
+    <span style="background:#9467bd">بنفسجي</span><span style="background:#8c564b">بني</span>
+  </div>
+
+  <h2 id="images">صور</h2>
+  <h3>صورة لها وصف، وصورة بدون وصف</h3>
+  <img src="/our_projects.jpg" alt="مشروعاتنا" width="420">
+  <img src="/header_img.jpg" width="200">
+  <div class="hero" style="background-image:url('/header_img.jpg')"></div>
+
+  <h2 id="form">نموذج (لوحة المفاتيح على الشاشة)</h2>
+  <form aria-label="تواصل" onsubmit="event.preventDefault(); this.querySelector('output').textContent = 'تم الإرسال: ' + this.name.value;">
+    <p><label>الاسم <input name="name" autocomplete="off"></label></p>
+    <p><label lang="en">Email <input name="email" type="email" lang="en"></label></p>
+    <p><label>رسالتك<br><textarea name="msg" rows="3" cols="40"></textarea></label></p>
+    <p><button class="cta">إرسال</button> <output></output></p>
+  </form>
+</main>
+<footer style="padding:24px 32px;background:#1F2A27;color:#fff">N.I.T — <a href="https://nitg-eg.com" style="color:#fff">nitg-eg.com</a></footer>
+<script>
+  document.getElementById("sw").addEventListener("click", function (e) {
+    e.preventDefault();
+    var h = document.documentElement, ar = h.lang === "ar";
+    h.lang = ar ? "en" : "ar"; h.dir = ar ? "ltr" : "rtl";
+    this.textContent = ar ? "العربية" : "English";
+  });
+</script>
+</body>
+</html>

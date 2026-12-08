@@ -1,6 +1,7 @@
 import React from 'react'
 import FAQSchema from '../../components/FAQSchema'
 import FAQSection from '../../components/FAQSection'
+import RelatedGuides from '../../components/RelatedGuides'
 import BreadcrumbsJsonLd from '../../components/BreadcrumbsJsonLd'
 import MoodleHeader from './components/MoodleHeader'
 import MoodleFeatures from './components/MoodleFeatures'
@@ -15,7 +16,12 @@ import SocialMedia from '../../components/SocialMedia'
 import DownSide from '../../components/DownSide'
 import ScrollReveal from '../../components/ScrollReveal'
 
-export default function MoodlePage() {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+export default function MoodlePage({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
     return (
         <div className='overflow-y-hidden'>
             <FAQSchema page="moodle" />
@@ -27,6 +33,7 @@ export default function MoodlePage() {
             <ProjectShowcaseSection service='moodle-lms' />
             <ScrollReveal><MoodleProcess /></ScrollReveal>
             <ScrollReveal><MoodlePricing /></ScrollReveal>
+            <ScrollReveal><RelatedGuides service="moodle" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="moodle" /></ScrollReveal>
             <ScrollReveal><Contact key='moodle-contact' /></ScrollReveal>
             <Footer />

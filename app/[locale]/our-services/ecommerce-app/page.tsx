@@ -1,6 +1,7 @@
 import React from 'react'
 import FAQSchema from '../../components/FAQSchema'
 import FAQSection from '../../components/FAQSection'
+import RelatedGuides from '../../components/RelatedGuides'
 import BreadcrumbsJsonLd from '../../components/BreadcrumbsJsonLd'
 import EcommerceHeader from './components/EcommerceHeader'
 import EcommerceFeatures from './components/EcommerceFeatures'
@@ -15,7 +16,12 @@ import SocialMedia from '../../components/SocialMedia'
 import DownSide from '../../components/DownSide'
 import ScrollReveal from '../../components/ScrollReveal'
 
-export default function EcommercePage() {
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+export default function EcommercePage({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
     return (
         <div className='overflow-y-hidden'>
             <FAQSchema page="ecommerce" />
@@ -27,6 +33,7 @@ export default function EcommercePage() {
             <ProjectShowcaseSection service='ecommerce-app' />
             <ScrollReveal><EcommerceProcess /></ScrollReveal>
             <ScrollReveal><EcommercePricing /></ScrollReveal>
+            <ScrollReveal><RelatedGuides service="ecommerce" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="ecommerce" /></ScrollReveal>
             <ScrollReveal><Contact key='ecommerce-contact' /></ScrollReveal>
             <Footer />

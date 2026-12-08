@@ -13,7 +13,7 @@ const HeaderHint = () => {
     const hints = [
         { id: 1, text: t('item1'), value: '11+', icon: <ExperienceIcon /> },
         { id: 2, text: t('item2'), value: '90+', icon: <AppIcon /> },
-        { id: 3, text: t('item3'), value: '10+', icon: <ProjectsIcon /> },
+        { id: 3, text: t('item3'), value: '13+', icon: <ProjectsIcon /> },
         { id: 4, text: t('item4'), value: '100+', icon: <ClientsIcon /> },
     ]
 
@@ -31,9 +31,9 @@ const HeaderHint = () => {
                         )}>
                             <div>{hint.icon}</div>
                             <div className='text-center'>
-                                <h4 className='text-lg md:text-2xl font-bold'>
+                                <p className='text-lg md:text-2xl font-bold'>
                                     {hint.value}
-                                </h4>
+                                </p>
                                 <span className='font-medium'>{hint.text}</span>
                             </div>
                         </div>

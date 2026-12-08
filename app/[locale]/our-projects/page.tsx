@@ -1,5 +1,4 @@
 import React from 'react'
-import { getLocale } from 'next-intl/server'
 import OurProjectsHeader from './components/OurProjectsHeader'
 import Learingprojects from './components/Learingprojects'
 import CommerceProjects from './components/CommerceProjects'
@@ -11,8 +10,12 @@ import { PromoLightboxProvider } from '../components/promo/PromoLightbox'
 import { getFeaturedProjects } from '@/lib/projectShowcase'
 import { videoObjectJsonLd } from '@/lib/promo'
 
-const OurProjectsPage = async () => {
-    const locale = await getLocale()
+import { unstable_setRequestLocale } from "next-intl/server";
+
+// Static + hourly refresh (ISR); content changes also revalidate on demand.
+export const revalidate = 3600;
+const OurProjectsPage = async ({ params: { locale } }: { params: { locale: string } }) => {
+    unstable_setRequestLocale(locale);
     // 0 featured promos → no band, and the hero keeps its normal padding (page as before).
     const featured = await getFeaturedProjects(locale)
     const videoLd = featured.map((p) => videoObjectJsonLd(p, locale)).filter(Boolean)

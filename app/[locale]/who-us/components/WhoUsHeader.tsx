@@ -59,7 +59,7 @@ const WhoUsHeader = () => {
                             </div>
                             <div className='w-px bg-white/20 self-stretch' />
                             <div className='text-center'>
-                                <div className='text-lg md:text-xl 2xl:text-2xl font-bold drop-shadow' style={{ color: '#00FFCD' }}>100+</div>
+                                <div className='text-lg md:text-xl 2xl:text-2xl font-bold drop-shadow' style={{ color: '#00FFCD' }}>150+</div>
                                 <div className='text-white/70 text-sm'>{isAr ? 'مشروع ناجح' : 'Projects Delivered'}</div>
                             </div>
                             <div className='w-px bg-white/20 self-stretch' />

@@ -52,7 +52,7 @@ const Platforms = () => {
                                         />
                                     </div>
                                     <div className='text-center'>
-                                        <h6 className='text-lg font-bold'>{locale == 'en' ? platform.titleEn : platform.title}</h6>
+                                        <h4 className='text-lg font-bold'>{locale == 'en' ? platform.titleEn : platform.title}</h4>
                                         <p dir={locale === 'ar' ? 'rtl' : 'ltr'} className='text-justify'>{locale == 'en' ? platform.descriptionEn : platform.description}</p>
                                     </div>
                                 </div>
