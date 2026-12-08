@@ -18,6 +18,36 @@ const errMsg = (e: unknown, fallback: string) =>
     (axios.isAxiosError(e) && e.response?.status === 413 ? 'A file is too large for the server.' : '') ||
     fallback
 
+// Reads what was dropped on the page: one ZIP file, or folders/files (walked
+// recursively, keeping their paths). Entries must be taken from the DataTransfer
+// before the first await, while the browser still lets the page read it.
+type Dropped = { zip: File } | { source: string; files: { path: string; data: Blob }[] }
+async function readDrop(dt: DataTransfer): Promise<Dropped | null> {
+    const entries = Array.from(dt.items)
+        .map((i) => (i.kind === 'file' ? i.webkitGetAsEntry() : null))
+        .filter((e): e is FileSystemEntry => !!e)
+    if (!entries.length) return null
+    if (entries.length === 1 && entries[0].isFile && /\.zip$/i.test(entries[0].name)) return { zip: dt.files[0] }
+    const files: { path: string; data: Blob }[] = []
+    const walk = async (entry: FileSystemEntry): Promise<void> => {
+        if (entry.isFile) {
+            const file = await new Promise<File>((res, rej) => (entry as FileSystemFileEntry).file(res, rej))
+            files.push({ path: entry.fullPath.replace(/^\/+/, ''), data: file })
+        } else if (entry.isDirectory) {
+            const reader = (entry as FileSystemDirectoryEntry).createReader()
+            // readEntries returns the folder in chunks; an empty chunk means done.
+            for (;;) {
+                const chunk = await new Promise<FileSystemEntry[]>((res, rej) => reader.readEntries(res, rej))
+                if (!chunk.length) break
+                for (const e of chunk) await walk(e)
+            }
+        }
+    }
+    for (const e of entries) await walk(e)
+    const source = entries.length === 1 ? `${entries[0].name}${entries[0].isDirectory ? '/' : ''}` : `${entries.length} items`
+    return { source, files }
+}
+
 function CopyButton({ text, label = 'Copy link' }: { text: string; label?: string }) {
     const [done, setDone] = useState(false)
     return (
@@ -116,6 +146,7 @@ const VirtualUiManager = () => {
     const [success, setSuccess] = useState('')
     const [toDelete, setToDelete] = useState<string | null>(null)
     const [deleting, setDeleting] = useState(false)
+    const [dragging, setDragging] = useState(false)
     const zipRef = useRef<HTMLInputElement>(null)
     const folderRef = useRef<HTMLInputElement>(null)
     const formRef = useRef<HTMLDivElement>(null)
@@ -154,7 +185,6 @@ const VirtualUiManager = () => {
                 .map(([name, bytes]) => ({ path: name, data: new Blob([bytes]) }))
             const { files, skipped } = prepareFiles(all)
             setPicked({ source: file.name, files, skipped })
-            if (!slug) setSlug(toSlug(file.name.replace(/\.zip$/i, '')))
         } catch {
             setError('This file could not be opened as a ZIP.')
         } finally {
@@ -163,22 +193,41 @@ const VirtualUiManager = () => {
         }
     }
 
-    const pickFolder = (list: FileList | null) => {
-        if (!list?.length) return
+    // The project name is never guessed from the folder: folders are usually called
+    // "Mockup", and a guessed name would quietly make a new project instead of
+    // updating the one whose link the client already has.
+    const takeFiles = (source: string, all: { path: string; data: Blob }[]) => {
         setError('')
         setSuccess('')
-        const all = Array.from(list).map((f) => ({ path: f.webkitRelativePath || f.name, data: f as Blob }))
         const { files, skipped } = prepareFiles(all)
+        setPicked({ source, files, skipped })
+    }
+
+    const pickFolder = (list: FileList | null) => {
+        if (!list?.length) return
         const folder = (list[0].webkitRelativePath || '').split('/')[0] || 'folder'
-        setPicked({ source: `${folder}/`, files, skipped })
-        if (!slug) setSlug(toSlug(folder))
+        takeFiles(`${folder}/`, Array.from(list).map((f) => ({ path: f.webkitRelativePath || f.name, data: f as Blob })))
         if (folderRef.current) folderRef.current.value = ''
+    }
+
+    const onDrop = async (e: React.DragEvent) => {
+        e.preventDefault()
+        setDragging(false)
+        if (uploading || reading) return
+        try {
+            const dropped = await readDrop(e.dataTransfer)
+            if (!dropped) return
+            if ('zip' in dropped) return pickZip(dropped.zip)
+            takeFiles(dropped.source, dropped.files)
+        } catch {
+            setError('The dropped files could not be read. Try Choose folder instead.')
+        }
     }
 
     const upload = async () => {
         setError('')
         setSuccess('')
-        if (!isSlug(slug)) return setError('Write a project name: lower-case letters, numbers and dashes, like benu.')
+        if (!isSlug(slug)) return setError('Write the project name, or pick an existing project to update it.')
         if (!picked) return setError('Choose a ZIP file or a folder first.')
         if (!picked.files.some((f) => /\.html?$/i.test(f.path))) return setError('The folder has no .html page.')
         const big = picked.files.find((f) => f.data.size > MAX_FILE_BYTES)
@@ -200,9 +249,10 @@ const VirtualUiManager = () => {
                 setProgress({ done, total: picked.files.length })
             }
             const { data: res } = await axios.post('/api/ui-projects/commit', { token: data.token })
-            setSuccess(`${res.project.slug} is live. Copy its link below.`)
+            setSuccess(exists
+                ? `${res.project.slug} is updated. The link is the same; the client sees the new version when they reload.`
+                : `${res.project.slug} is live. Copy its link below.`)
             setPicked(null)
-            setSlug('')
             await load()
         } catch (e) {
             setError(errMsg(e, 'The upload failed. Check your connection and try again.'))
@@ -253,12 +303,30 @@ const VirtualUiManager = () => {
                         placeholder='benu'
                         dir='ltr'
                         autoComplete='off'
+                        list='vuiProjects'
                         disabled={uploading}
                         className='w-full sm:w-80 px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500'
                     />
+                    <datalist id='vuiProjects'>
+                        {projects?.map((p) => <option key={p.slug} value={p.slug} />)}
+                    </datalist>
                     <p className='text-xs text-gray-500' dir='ltr'>
                         {projectUrl(origin || 'https://www.nitg-eg.com', slug || 'project-name')}…
                     </p>
+                    {!!projects?.length && (
+                        <div className='flex flex-wrap items-center gap-1.5 pt-1'>
+                            <span className='text-xs text-gray-500'>Update an existing project:</span>
+                            {projects.map((p) => (
+                                <button key={p.slug} type='button' disabled={uploading} onClick={() => setSlug(p.slug)}
+                                    aria-pressed={slug === p.slug}
+                                    className={`text-xs px-2.5 py-1 rounded-full border ${slug === p.slug
+                                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                                        : 'bg-white border-gray-200 text-gray-700 hover:border-emerald-500'}`}>
+                                    {p.slug}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     {exists && (
                         <p className='text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 sm:w-fit'>
                             {slug} already exists. Uploading replaces all its files; the link stays the same.
@@ -268,10 +336,19 @@ const VirtualUiManager = () => {
 
                 <div className='space-y-2'>
                     <p className='text-sm font-medium text-gray-700'>Files</p>
-                    <p className='text-xs text-gray-500'>
-                        Choose the whole mockup folder (or a ZIP of it), so its shared folders like assets/ come with the pages.
+                    <div
+                        onDragEnter={(e) => { e.preventDefault(); setDragging(true) }}
+                        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }}
+                        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false) }}
+                        onDrop={onDrop}
+                        className={`rounded-xl border-2 border-dashed px-4 py-6 text-center space-y-3 transition-colors ${dragging
+                            ? 'border-emerald-500 bg-emerald-50'
+                            : 'border-gray-200 bg-gray-50/50'}`}
+                    >
+                    <p className='text-sm text-gray-600'>
+                        Drag the whole mockup folder (or a ZIP of it) here, so its shared folders like assets/ come with the pages.
                     </p>
-                    <div className='flex flex-wrap gap-2'>
+                    <div className='flex flex-wrap justify-center gap-2'>
                         <button type='button' disabled={uploading || reading} onClick={() => zipRef.current?.click()}
                             className='inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm px-4 py-2.5 rounded-xl border border-gray-200 disabled:opacity-50'>
                             <LuFileArchive className='size-4 text-emerald-600' /> Choose ZIP file
@@ -282,6 +359,7 @@ const VirtualUiManager = () => {
                         </button>
                         <input ref={zipRef} type='file' accept='.zip,application/zip' hidden onChange={(e) => pickZip(e.target.files?.[0])} />
                         <input ref={folderRef} type='file' multiple hidden onChange={(e) => pickFolder(e.target.files)} />
+                    </div>
                     </div>
                     {reading && <p className='text-xs text-gray-500'>Opening the ZIP…</p>}
                     {picked && (
@@ -316,7 +394,7 @@ const VirtualUiManager = () => {
 
                 <button type='button' onClick={upload} disabled={uploading || reading}
                     className='inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-5 py-2.5 rounded-xl shadow-sm disabled:opacity-50'>
-                    <LuUpload className='size-4' /> {uploading ? 'Uploading…' : exists ? 'Replace files' : 'Upload'}
+                    <LuUpload className='size-4' /> {uploading ? 'Uploading…' : exists ? `Update ${slug}` : 'Upload'}
                 </button>
             </div>
 
