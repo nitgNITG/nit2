@@ -123,6 +123,25 @@ export function batches<T extends { data: { size: number } }>(files: T[], maxByt
     return out;
 }
 
+/**
+ * One link per top-level folder (guest, student, admin…), each opening that folder's
+ * index.html, or its first page when it has none. Pages at the project root come
+ * first, with folder "". A folder gets a link as soon as it is uploaded.
+ */
+export function folderLinks(pages: string[]): { folder: string; page: string; pages: number }[] {
+    const groups = new Map<string, string[]>();
+    for (const page of [...pages].sort()) {
+        const folder = page.includes("/") ? page.slice(0, page.indexOf("/")) : "";
+        groups.set(folder, [...(groups.get(folder) ?? []), page]);
+    }
+    return Array.from(groups)
+        .sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : a.localeCompare(b)))
+        .map(([folder, list]) => {
+            const index = folder ? `${folder}/index.html` : "index.html";
+            return { folder, page: list.includes(index) ? index : list[0], pages: list.length };
+        });
+}
+
 /** The link a client opens. */
 export const projectUrl = (origin: string, slug: string, page = "") =>
     `${origin.replace(/\/+$/, "")}/ar/our-projects/${slug}/ui/${page}`;

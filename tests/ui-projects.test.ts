@@ -7,7 +7,7 @@ import { NextRequest } from "next/server";
 const { authAdmin } = vi.hoisted(() => ({ authAdmin: vi.fn() }));
 vi.mock("@/lib/predict", () => ({ authAdmin }));
 
-import { batches, cleanPath, entryPage, isSlug, prepareFiles, toSlug } from "@/lib/uiProjects/shared";
+import { batches, cleanPath, entryPage, folderLinks, isSlug, prepareFiles, toSlug } from "@/lib/uiProjects/shared";
 import { GET as list, POST as begin } from "@/app/api/ui-projects/route";
 import { POST as uploadBatch } from "@/app/api/ui-projects/upload/route";
 import { POST as commit } from "@/app/api/ui-projects/commit/route";
@@ -88,6 +88,16 @@ describe("Virtual UI/UX: file names", () => {
         expect(entryPage(["student/index.html", "guest/index.html", "guest/cart.html"])).toBe("guest/index.html");
         expect(entryPage(["index.html", "guest/index.html"])).toBe("index.html");
         expect(entryPage(["a/b/page.html"])).toBe("a/b/page.html");
+    });
+
+    it("gives every folder its own link, so a new folder (admin, trainer) gets one as soon as it is uploaded", () => {
+        expect(folderLinks(["student/cart.html", "guest/courses.html", "student/index.html", "guest/index.html", "admin/users.html"]))
+            .toEqual([
+                { folder: "admin", page: "admin/users.html", pages: 1 },
+                { folder: "guest", page: "guest/index.html", pages: 2 },
+                { folder: "student", page: "student/index.html", pages: 2 },
+            ]);
+        expect(folderLinks(["about.html", "index.html", "guest/index.html"]).map((l) => l.page)).toEqual(["index.html", "guest/index.html"]);
     });
 
     it("splits uploads into small requests, a big file going alone", () => {

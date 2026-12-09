@@ -5,7 +5,7 @@ import {
     LuCheck, LuCopy, LuExternalLink, LuFileArchive, LuFolderUp, LuMonitorSmartphone, LuTrash2, LuUpload, LuX,
 } from 'react-icons/lu'
 import DailogDelete from './DailogDelete'
-import { batches, entryPage, isSlug, MAX_FILE_BYTES, prepareFiles, projectUrl, toSlug, type UiProject } from '@/lib/uiProjects/shared'
+import { batches, folderLinks, isSlug, MAX_FILE_BYTES, prepareFiles, projectUrl, toSlug, type UiProject } from '@/lib/uiProjects/shared'
 
 type Picked = { source: string; files: { path: string; data: Blob }[]; skipped: number }
 
@@ -69,8 +69,7 @@ function CopyButton({ text, label = 'Copy link' }: { text: string; label?: strin
 }
 
 function ProjectCard({ p, origin, onReplace, onDelete }: { p: UiProject; origin: string; onReplace: () => void; onDelete: () => void }) {
-    const entry = entryPage(p.pages)
-    const main = projectUrl(origin, p.slug, entry ?? '')
+    const links = folderLinks(p.pages)
     const folders = new Map<string, string[]>()
     for (const page of p.pages) {
         const folder = page.includes('/') ? page.slice(0, page.indexOf('/')) : '(root)'
@@ -97,18 +96,30 @@ function ProjectCard({ p, origin, onReplace, onDelete }: { p: UiProject; origin:
                 </div>
             </div>
 
-            <div className='flex flex-col sm:flex-row gap-2 sm:items-center bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5'>
-                <a href={main} target='_blank' rel='noreferrer' dir='ltr'
-                    className='flex-1 min-w-0 truncate text-sm font-medium text-emerald-800 hover:underline'>{main}</a>
-                <div className='flex gap-2 shrink-0'>
-                    <CopyButton text={main} />
-                    <a href={main} target='_blank' rel='noreferrer'
-                        className='inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white'>
-                        <LuExternalLink className='size-3.5' /> Open
-                    </a>
-                </div>
-            </div>
+            {/* One ready link per folder: send the guest link to one person, the student link to another. */}
+            <ul className='space-y-2'>
+                {links.map(({ folder, page }) => {
+                    const url = projectUrl(origin, p.slug, page)
+                    return (
+                        <li key={folder || '(root)'} className='flex flex-col sm:flex-row gap-2 sm:items-center bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5'>
+                            <span className='shrink-0 sm:w-24 text-xs font-semibold text-emerald-900 bg-emerald-100 rounded-md px-2 py-1 w-fit truncate'>
+                                {folder || 'main'}
+                            </span>
+                            <a href={url} target='_blank' rel='noreferrer' dir='ltr'
+                                className='flex-1 min-w-0 truncate text-sm font-medium text-emerald-800 hover:underline'>{url}</a>
+                            <div className='flex gap-2 shrink-0'>
+                                <CopyButton text={url} label={`Copy the ${folder || 'main'} link`} />
+                                <a href={url} target='_blank' rel='noreferrer' aria-label={`Open the ${folder || 'main'} link`}
+                                    className='inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white'>
+                                    <LuExternalLink className='size-3.5' /> Open
+                                </a>
+                            </div>
+                        </li>
+                    )
+                })}
+            </ul>
 
+            <p className='text-xs font-medium text-gray-500'>All pages</p>
             <div className='space-y-2'>
                 {Array.from(folders).map(([folder, pages]) => (
                     <details key={folder} className='group rounded-lg border border-gray-100'>

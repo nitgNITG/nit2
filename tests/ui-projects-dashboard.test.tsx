@@ -72,4 +72,13 @@ describe("Virtual UI/UX dashboard", () => {
         expect((await screen.findByRole("status")).textContent).toContain("benu is updated. The link is the same");
         expect((screen.getByLabelText("Project name in the link") as HTMLInputElement).value).toBe("benu");
     });
+
+    it("shows a ready link for each folder of a project", async () => {
+        axios.get.mockResolvedValue({ data: { projects: [{ ...BENU, pages: ["guest/index.html", "guest/cart.html", "student/index.html", "trainer/home.html"] }] } });
+        render(<VirtualUiManager />);
+        const guest = await screen.findByRole("link", { name: "Open the guest link" });
+        expect(guest.getAttribute("href")).toMatch(/\/ar\/our-projects\/benu\/ui\/guest\/index\.html$/);
+        expect(screen.getByRole("link", { name: "Open the student link" }).getAttribute("href")).toMatch(/\/benu\/ui\/student\/index\.html$/);
+        expect(screen.getByRole("link", { name: "Open the trainer link" }).getAttribute("href")).toMatch(/\/benu\/ui\/trainer\/home\.html$/);
+    });
 });
