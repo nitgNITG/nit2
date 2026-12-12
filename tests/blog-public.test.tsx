@@ -4,7 +4,10 @@ import { makeModel } from "./helpers/memoryPrisma";
 
 const { mongo } = vi.hoisted(() => ({ mongo: {} as Record<string, ReturnType<typeof import("./helpers/memoryPrisma").makeModel>> }));
 vi.mock("@/prisma/client", () => ({ default: mongo }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); } }));
+vi.mock("next/navigation", () => ({
+    notFound: () => { throw new Error("NEXT_NOT_FOUND"); },
+    permanentRedirect: (url: string) => { throw new Error(`NEXT_REDIRECT 308 ${url}`); },
+}));
 vi.mock("next/image", () => ({ default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} /> }));
 vi.mock("@/app/[locale]/components/Navbar", () => ({ default: () => null }));
 vi.mock("@/app/[locale]/components/Footer", () => ({ default: () => null }));
@@ -32,6 +35,16 @@ describe("public article page", () => {
         expect(html).toMatch(/<a href="https:\/\/moodledev.io" target="_blank" rel="noopener noreferrer"[^>]*>moodledev<\/a>/);
         expect(html).toContain('href="/ar/blog/x"');
         expect(html).not.toContain("](");
+    });
+
+    it("moves an article opened by its old id URL to its slug URL for good", async () => {
+        const { id } = await mongo.article.create({ data: { slug: "بوابات-الدفع", title: "قديم", content: "م", img: "/uploads/articles/3.webp", publishedAt: new Date("2026-01-01T00:00:00Z"), Section: [] } });
+        await expect(ArticlePage({ params: { articleId: id as string, locale: "en" } }))
+            .rejects.toThrow(`NEXT_REDIRECT 308 /en/blog/${encodeURIComponent("بوابات-الدفع")}`);
+    });
+
+    it("serves an article opened by its slug without redirecting", async () => {
+        await expect(ArticlePage({ params: { articleId: "live", locale: "ar" } })).resolves.toBeTruthy();
     });
 
     it("404s an article before its publish time", async () => {

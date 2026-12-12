@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Footer from '../../components/Footer'
@@ -59,8 +59,11 @@ export default async function ArticlePage(
     const article = await getArticle(params.articleId)
     if (!article) notFound()
 
-    // 301 redirect: if accessed via MongoDB ID but article has a slug, send to slug URL
-    // This fixes Google's "discovered but not indexed" issue on ID-based URLs
+    // An article opened by its old id URL moves for good to its slug URL, so Google keeps
+    // one address per article (the id URLs still get clicks from the old index).
+    if (article.slug && params.articleId === article.id) {
+        permanentRedirect(`/${params.locale}/blog/${encodeURIComponent(article.slug)}`)
+    }
 
     const isAr = params.locale === 'ar'
     const dir = isAr ? 'rtl' : 'ltr'
