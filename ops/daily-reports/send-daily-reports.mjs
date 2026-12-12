@@ -124,7 +124,7 @@ export function saveState(dir, today, snapshot, streaks) {
 export function buildMessages({ config, projects, tasks, now, previous, streaks: prevStreaks = {}, timeInStatus = null, commits = {} }) {
   const people = config.people ?? {};
   const today = R.isoDay(now);
-  const weekend = asList(config.weekend_days ?? [5]).map(Number).includes(R.cairoWeekday(now));
+  const weekend = asList(config.weekend_days ?? [4, 5]).map(Number).includes(R.cairoWeekday(now));
   const counted = (config.counted_statuses ?? R.DEFAULT_COUNTED_STATUSES).map((s) => s.toLowerCase());
   const projectById = new Map(projects.map((p) => [p.id, p]));
   const rows = R.analyse(tasks, { now, people }).filter((r) => r.folderId && projectById.has(r.folderId));

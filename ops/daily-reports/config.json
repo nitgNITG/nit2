@@ -3,7 +3,7 @@
   "space_id": "901510635971",
   "default_pm": ["ahmed.ncit@gmail.com", "ahmed@nitg-eg.com"],
   "exclude_folders": ["1200390000011120", "1200390000011148"],
-  "weekend_days": [5],
+  "weekend_days": [4, 5],
   "counted_statuses": ["in progress", "blocked", "in review", "ready to deploy"],
   "people": {
     "112653371": { "name": "زياد توكل" },
