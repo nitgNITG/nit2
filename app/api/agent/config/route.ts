@@ -1,10 +1,12 @@
 // E1 — GET /api/agent/config?locale=ar&page=/ar/moodle-lms (public).
-// Widget config + page-aware prompt; sets the agent_session cookie when missing.
+// Widget config + page-aware prompt. Runs on every page view, so it reads cached
+// settings and creates nothing: the agent_session cookie is set by the first chat
+// message (POST /api/agent/chat). A visitor who already has one keeps it alive.
 import { NextRequest, NextResponse } from "next/server";
-import { supportWhatsapp } from "@/lib/adminAlert";
-import { getAgentConfig, pickPagePrompt, widgetAllowedOn } from "@/lib/agent";
+import { supportWhatsappCached } from "@/lib/adminAlert";
+import { getWidgetAgentConfig, pickPagePrompt, widgetAllowedOn } from "@/lib/agent";
 import { workingHoursStatus } from "@/lib/agent/runtime/hours";
-import { clientIp, ensureSession, hashIp } from "@/lib/agent/security/visitor-session";
+import { signedSessionId, touchSession } from "@/lib/agent/security/visitor-session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,8 +16,7 @@ export async function GET(req: NextRequest) {
     const locale = url.searchParams.get("locale") === "en" ? "en" : "ar";
     const page = (url.searchParams.get("page") ?? "").slice(0, 300) || null;
 
-    const cfg = await getAgentConfig();
-    const whatsapp = await supportWhatsapp();
+    const [cfg, whatsapp] = await Promise.all([getWidgetAgentConfig(), supportWhatsappCached()]);
     const wh = workingHoursStatus(cfg.workingHours);
     // Off (→ the widget shows the WhatsApp button, FR-W8) when switched off or with no budget.
     const enabled = cfg.enabled.web && cfg.dailyBudgetUsd > 0;
@@ -31,13 +32,9 @@ export async function GET(req: NextRequest) {
     });
     res.headers.set("Cache-Control", "no-store");
 
-    if (enabled && widgetAllowedOn(page)) {
-        try {
-            const { setCookie } = await ensureSession(req, { ipHash: hashIp(clientIp(req)) });
-            if (setCookie) res.headers.append("Set-Cookie", setCookie);
-        } catch (e) {
-            console.error("[agent] could not create a visitor session", (e as Error).message);
-        }
-    }
+    // A visitor who has chatted: keep their session (and its chat list) alive while
+    // they browse. At most one write an hour per session; none for everyone else.
+    const sessionId = enabled ? signedSessionId(req) : null;
+    if (sessionId) await touchSession(sessionId);
     return res;
 }

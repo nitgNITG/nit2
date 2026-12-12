@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prismaMysql";
 import { getCurrentUser } from "@/lib/auth";
+import { clearSupportWhatsappCache } from "@/lib/adminAlert";
 import { DEFAULT_MIN_FREE_PCT } from "@/lib/serverHealth";
 
 export const runtime = "nodejs";
@@ -56,5 +57,6 @@ export async function PUT(req: NextRequest) {
         ops.push(prisma.platformSetting.upsert({ where: { key }, update: { value }, create: { key, value } }));
     }
     if (ops.length) await prisma.$transaction(ops);
+    if ("support_whatsapp" in body) clearSupportWhatsappCache();
     return NextResponse.json({ ok: true, updated: ops.length });
 }

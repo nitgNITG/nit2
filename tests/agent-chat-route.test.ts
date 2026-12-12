@@ -24,7 +24,7 @@ const { mongo, mysql, alertAdmins, notifyTelegram, getCurrentUser, llm, script }
 });
 vi.mock("@/prisma/client", () => ({ default: mongo }));
 vi.mock("@/lib/prismaMysql", () => ({ default: mysql }));
-vi.mock("@/lib/adminAlert", () => ({ alertAdmins, supportWhatsapp: async () => "+20 100 000 0000" }));
+vi.mock("@/lib/adminAlert", () => ({ alertAdmins, supportWhatsapp: async () => "+20 100 000 0000", supportWhatsappCached: async () => "+20 100 000 0000" }));
 vi.mock("@/lib/telegram", () => ({ notifyTelegram }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser }));
 vi.mock("@/lib/agent/llm", async (orig) => ({ ...(await orig<object>()), getLlm: () => llm }));
@@ -35,7 +35,8 @@ import { GET as listMine } from "@/app/api/agent/conversations/route";
 import { GET as history } from "@/app/api/agent/conversations/[id]/route";
 import { POST as handoff } from "@/app/api/agent/conversations/[id]/handoff/route";
 import { POST as rating } from "@/app/api/agent/conversations/[id]/rating/route";
-import { DEFAULT_CONFIG } from "@/lib/agent/config";
+import { clearWidgetAgentConfigCache, DEFAULT_CONFIG, saveAgentConfig } from "@/lib/agent/config";
+import { resetTouchedSessions, signSessionId } from "@/lib/agent/security/visitor-session";
 import { takeOver } from "@/lib/agent/runtime/state";
 
 const USAGE = { inputTokens: 1000, outputTokens: 50, cacheReadTokens: 0, cacheWriteTokens: 0 };
@@ -49,6 +50,7 @@ async function setConfig(over: Record<string, unknown> = {}) {
     await mysql.platformSetting.create({
         data: { key: "ai_agent_config", value: JSON.stringify({ ...DEFAULT_CONFIG, enabled: { web: true, whatsapp: false }, dailyBudgetUsd: 5, version: 1, ...over }) },
     });
+    clearWidgetAgentConfigCache(); // written straight to the table, not through saveAgentConfig
 }
 
 let ip = 0;
@@ -87,6 +89,7 @@ beforeEach(async () => {
     script.steps.length = 0;
     getCurrentUser.mockResolvedValue(null);
     process.env.SECRET_JWT = "test-secret-at-least-32-characters-long";
+    resetTouchedSessions();
     await setConfig();
 });
 afterEach(() => vi.useRealTimers());
@@ -283,7 +286,7 @@ describe("POST /api/agent/chat — a turn", () => {
 describe("conversation ownership (NFR-20, TS-03, TS-42, AC-01.5)", () => {
     it("another browser's cookie or no cookie → 404 on chat, history, handoff and rating, without revealing the conversation", async () => {
         const { id } = await start();
-        const other = cookieOf(await config(get("/api/agent/config?locale=en&page=/en") as never));
+        const other = (await start("Someone else")).cookie; // another browser, with its own chat
         expect(other).toMatch(/^agent_session=/);
         for (const cookie of [other, undefined]) {
             const c = await post({ conversationId: id, message: "show me", locale: "en" }, cookie);
@@ -396,6 +399,64 @@ describe("GET /api/agent/config (E1)", () => {
         expect(lms.proactivePrompt).toMatchObject({ delaySec: 20 });
         const dash = await (await config(get("/api/agent/config?locale=ar&page=/ar/dashboard") as never)).json();
         expect(dash).toMatchObject({ hidden: true, proactivePrompt: null });
+    });
+
+    // Runs on every page view: no session, no cookie, and the settings come from a short cache.
+    it("creates no visitor session and sets no cookie; the first chat message does", async () => {
+        const res = await config(get("/api/agent/config?locale=ar&page=/ar") as never);
+        expect(res.headers.get("set-cookie")).toBeNull();
+        expect(await mongo.agentSession.count()).toBe(0);
+        const { cookie } = await start();
+        expect(cookie).toMatch(/^agent_session=/);
+        expect(await mongo.agentSession.count()).toBe(1);
+    });
+
+    it("reads ai_agent_config once per minute, not per page view", async () => {
+        const read = vi.spyOn(mysql.platformSetting, "findUnique");
+        for (let i = 0; i < 5; i++) await config(get("/api/agent/config?locale=ar&page=/ar") as never);
+        expect(read.mock.calls.filter(([a]) => (a as { where: { key: string } }).where.key === "ai_agent_config")).toHaveLength(1);
+    });
+
+    it("a saved config shows on the next page view (this process), and within a minute anyway", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        await config(get("/api/agent/config?locale=ar&page=/ar") as never);
+        // Saved by an admin through this process → at once.
+        const v = JSON.parse((await mysql.platformSetting.findUnique({ where: { key: "ai_agent_config" } }))!.value as string).version;
+        await saveAgentConfig({ ...structuredClone(DEFAULT_CONFIG), enabled: { web: true, whatsapp: false }, dailyBudgetUsd: 5, greeting: { ar: "جديد", en: "New" }, version: v } as never);
+        expect((await (await config(get("/api/agent/config?locale=ar&page=/ar") as never)).json()).greeting).toBe("جديد");
+        // Changed elsewhere (another process) → still the cached value for up to 60 s, then the new one.
+        await mysql.platformSetting.update({
+            where: { key: "ai_agent_config" },
+            data: { value: JSON.stringify({ ...DEFAULT_CONFIG, enabled: { web: false, whatsapp: false }, dailyBudgetUsd: 5, version: v + 2 }) },
+        });
+        expect((await (await config(get("/api/agent/config?locale=ar&page=/ar") as never)).json()).enabled).toBe(true);
+        vi.setSystemTime(Date.now() + 61_000);
+        expect((await (await config(get("/api/agent/config?locale=ar&page=/ar") as never)).json()).enabled).toBe(false);
+    });
+
+    it("a failed settings read is not cached", async () => {
+        const read = vi.spyOn(mysql.platformSetting, "findUnique").mockRejectedValueOnce(new Error("mysql down"));
+        const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        expect((await (await config(get("/api/agent/config?locale=ar&page=/ar") as never)).json()).enabled).toBe(false); // defaults: off
+        expect((await (await config(get("/api/agent/config?locale=ar&page=/ar") as never)).json()).enabled).toBe(true);
+        expect(read).toHaveBeenCalledTimes(2);
+        err.mockRestore();
+    });
+
+    it("keeps a returning chatter's session alive: lastSeenAt moves at most once an hour", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        const s = await mongo.agentSession.create({ data: { ipHash: "h", lastSeenAt: new Date(Date.now() - 2 * 3600_000) } });
+        const cookie = `agent_session=${encodeURIComponent(signSessionId(String(s.id))!)}`;
+        const update = vi.spyOn(mongo.agentSession, "updateMany");
+        await config(get("/api/agent/config?locale=ar&page=/ar", cookie) as never);
+        const seen = (await mongo.agentSession.findUnique({ where: { id: s.id } }))!.lastSeenAt as Date;
+        expect(Date.now() - seen.getTime()).toBeLessThan(1000);
+        await config(get("/api/agent/config?locale=ar&page=/ar/pricing", cookie) as never);
+        expect(update).toHaveBeenCalledTimes(1); // the second page view writes nothing
+        vi.setSystemTime(Date.now() + 61 * 60_000);
+        await config(get("/api/agent/config?locale=ar&page=/ar", cookie) as never);
+        expect(update).toHaveBeenCalledTimes(2);
+        expect(await mongo.agentSession.count()).toBe(1); // never a new session
     });
 });
 

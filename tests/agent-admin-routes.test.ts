@@ -11,7 +11,7 @@ vi.mock("@/prisma/client", () => ({ default: mongo }));
 vi.mock("@/lib/prismaMysql", () => ({ default: mysql }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser }));
 vi.mock("@/lib/telegram", () => ({ notifyTelegram }));
-vi.mock("@/lib/adminAlert", () => ({ alertAdmins: vi.fn(), supportWhatsapp: async () => "" }));
+vi.mock("@/lib/adminAlert", () => ({ alertAdmins: vi.fn(), supportWhatsapp: async () => "", supportWhatsappCached: async () => "" }));
 
 import { GET as listConvs } from "@/app/api/agent/admin/conversations/route";
 import { GET as getConv } from "@/app/api/agent/admin/conversations/[id]/route";
