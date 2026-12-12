@@ -16,7 +16,10 @@ const REPO = posix(path.resolve(__dirname, ".."));
 
 let tmp: string;
 const at = (...p: string[]) => posix(path.join(tmp, ...p));
-const write = (file: string, body = "") => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, body); };
+const write = (file: string, body = "", mode?: number) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, body, mode ? { mode } : undefined); };
+// The stubs must be executable, or bash skips them on PATH and runs the host's real
+// docker / a2dissite (Linux CI; Git Bash on Windows doesn't check the bit).
+const EXEC = 0o755;
 const calls = () => (existsSync(at("calls.log")) ? readFileSync(at("calls.log"), "utf8") : "");
 
 /** Stub commands: each logs "<name> <args>" to $CALLS; docker answers `ps` from env. */
@@ -31,13 +34,13 @@ case "$1" in
   volume) exit 0 ;;
   *) exit 0 ;;
 esac
-`);
+`, EXEC);
     write(at("bin", "certbot"), `#!/usr/bin/env bash
 ${log}
 [[ "$1" == certificates ]] && printf '  Certificate Name: %s\\n' $CERTS
 exit 0
-`);
-    for (const c of ["a2dissite", "apache2ctl", "systemctl"]) write(at("bin", c), `#!/usr/bin/env bash\n${log}\nexit 0\n`);
+`, EXEC);
+    for (const c of ["a2dissite", "apache2ctl", "systemctl"]) write(at("bin", c), `#!/usr/bin/env bash\n${log}\nexit 0\n`, EXEC);
 }
 
 function run(script: string, args: string[], env: Record<string, string>): Promise<{ code: number; out: string }> {
