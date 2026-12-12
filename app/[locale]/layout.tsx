@@ -153,7 +153,7 @@ export default async function LocaleLayout({
                 { "@type": "ContactPoint", telephone: "+201149830855", contactType: "sales", areaServed: ["EG", "SA", "AE", "KW", "QA", "GB", "CA"], availableLanguage: ["Arabic", "English"] },
               ],
               email: "info@nitg-eg.com",
-              sameAs: ["https://www.facebook.com/nitgEgypt", "https://www.linkedin.com/company/nitgEgypt"],
+              sameAs: ["https://www.facebook.com/nitgEgypt", "https://www.linkedin.com/company/the-national-company-for-sw-engineering-and-information-technology---nit/"],
             }),
           }}
         />
@@ -196,10 +196,10 @@ export default async function LocaleLayout({
                 { "@type": "Country", name: "Canada" },
               ],
               priceRange: "$$",
-              openingHours: "Mo-Fr 09:00-17:00",
+              openingHours: "Sa,Su,Mo,Tu,We 09:00-18:00",
               sameAs: [
                 "https://www.facebook.com/nitgEgypt",
-                "https://www.linkedin.com/company/nitgEgypt",
+                "https://www.linkedin.com/company/the-national-company-for-sw-engineering-and-information-technology---nit/",
               ],
             }),
           }}
