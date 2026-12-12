@@ -9,17 +9,21 @@ import DownSide from "./components/DownSide";
 import ServiceCards from "./components/ServiceCards";
 import HomepageServices from "./components/HomepageServices";
 import ScrollReveal from "./components/ScrollReveal";
+import Sponsors from "./components/Sponsors";
+import Projects from "./components/Projects";
+import Platforms from "./components/Platforms";
 import { localeAlternates } from "@/lib/seo/alternates";
+import { getHomeProjects, getHomeSponsors } from "@/lib/homeContent";
+import { websiteJsonLd } from "@/lib/seo/website";
 
 import { unstable_setRequestLocale } from "next-intl/server";
 
 // Static + hourly refresh (ISR); content changes also revalidate on demand.
 export const revalidate = 3600;
-// Lazy-load heavy below-the-fold client components to reduce initial JS bundle
-const Sponsors = dynamic(() => import("./components/Sponsors"), { ssr: false });
+// Lazy-load heavy below-the-fold client components to reduce initial JS bundle.
+// Sponsors, Projects and Platforms are NOT here: they render on the server with data from
+// lib/homeContent, so Google sees the projects and clients (they were browser-only before).
 const Experience = dynamic(() => import("./components/Experience"));
-const Projects = dynamic(() => import("./components/Projects"), { ssr: false });
-const Platforms = dynamic(() => import("./components/Platforms"), { ssr: false });
 const ProjectsCost = dynamic(() => import("./components/ProjectsCost"));
 const Contact = dynamic(() => import("./components/Contact"));
 const Location = dynamic(() => import("./components/Location"));
@@ -30,7 +34,7 @@ export async function generateMetadata({ params: { locale } }: { params: { local
   const isAr = locale === "ar";
   return {
     title: isAr
-      ? "الشركة الوطنية لهندسة البرمجيات | برمجة مواقع وتطبيقات مصر والخليج"
+      ? { absolute: "تطوير منصات Moodle والمتاجر الإلكترونية في مصر والخليج | N.I.T" }
       : { absolute: "N.I.T Egypt | Moodle LMS & eCommerce App Development Since 2013" },
     description: isAr
       ? "الشركة الوطنية لهندسة البرمجيات وتكنولوجيا المعلومات — أفضل شركة برمجة في مصر. نطوّر منصات Moodle التعليمية، تطبيقات التوصيل والمطاعم، المتاجر الإلكترونية، وأنظمة ولاء العملاء لمصر والخليج منذ 2013."
@@ -47,20 +51,26 @@ export async function generateMetadata({ params: { locale } }: { params: { local
   };
 }
 
-export default function Home({ params: { locale } }: { params: { locale: string } }) {
+export default async function Home({ params: { locale } }: { params: { locale: string } }) {
     unstable_setRequestLocale(locale);
+  const [projects, platforms, sponsors] = await Promise.all([
+    getHomeProjects(locale),
+    getHomeProjects(locale, { type: "ecommerce", important: true }),
+    getHomeSponsors(),
+  ]);
   return (
     <div className="overflow-y-hidden">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd(locale)) }} />
       <FAQSchema page="home" />
       <Header />
       <ScrollReveal><OurServices /></ScrollReveal>
       <ScrollReveal><ServiceCards /></ScrollReveal>
       <ScrollReveal><HomepageServices /></ScrollReveal>
       <ScrollReveal><GovernmentProjects /></ScrollReveal>
-      <ScrollReveal><Sponsors /></ScrollReveal>
+      <ScrollReveal><Sponsors sponsors={sponsors} /></ScrollReveal>
       <ScrollReveal><Experience /></ScrollReveal>
-      <ScrollReveal><Projects /></ScrollReveal>
-      <ScrollReveal><Platforms /></ScrollReveal>
+      <ScrollReveal><Projects projects={projects} /></ScrollReveal>
+      <ScrollReveal><Platforms platforms={platforms} /></ScrollReveal>
       <ScrollReveal><ProjectsCost /></ScrollReveal>
       <ScrollReveal><HomepageBlog /></ScrollReveal>
       <ScrollReveal><FAQSection page="home" /></ScrollReveal>

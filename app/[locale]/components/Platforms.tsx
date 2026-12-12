@@ -1,27 +1,14 @@
 'use client'
-import axios from 'axios'
 import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
-import React, { useCallback, useEffect, useState } from 'react'
-import { cloudinaryOptimized, isCloudinaryUrl, skipOptimization } from '@/utils/cloudinaryUrl'
+import React from 'react'
+import { cloudinaryOptimized, skipOptimization } from '@/utils/cloudinaryUrl'
+import type { HomeProject } from '@/lib/homeContent'
 
-const Platforms = () => {
+// Important eCommerce projects, read on the server (lib/homeContent) so they are indexed.
+const Platforms = ({ platforms }: { platforms: HomeProject[] }) => {
     const t = useTranslations('app')
-    const [platforms, setPlatforms] = useState([])
     const locale = useLocale();
-    const fetchPlatforms = useCallback(
-        async () => {
-            try {
-                const { data } = await axios.get(`/api/project?type=ecommerce&important=true&lang=${locale}`)
-                setPlatforms(data.data)
-            } catch (error: any) {
-                return { error: error.message, data: null }
-            }
-        }, [locale]
-    )
-    useEffect(() => {
-        fetchPlatforms()
-    }, [fetchPlatforms])
 
     return (
         <section className='bg-[#F2F3FA] p-container py-10'>
@@ -37,13 +24,13 @@ const Platforms = () => {
             <div className='pt-10'>
                 <div className='grid grid-cols-12 space-y-10 md:space-y-0 md:gap-10 lg:gap-14'>
                     {
-                        platforms.map((platform: any) => (
+                        platforms.map((platform) => (
                             <div key={platform.id} className='col-span-12 md:col-span-6 lg:col-span-4'>
                                 <div className='space-y-2'>
                                     <div style={{ position: 'relative', height: '220px', overflow: 'hidden', background: '#f3f4f6', borderRadius: '8px' }}>
                                         <Image
                                             src={cloudinaryOptimized(platform.img, 500)}
-                                            alt={locale === 'en' ? platform.titleEn : platform.title}
+                                            alt={platform.title}
                                             fill
                                             loading='lazy'
                                             unoptimized={skipOptimization(platform.img)}
@@ -52,8 +39,8 @@ const Platforms = () => {
                                         />
                                     </div>
                                     <div className='text-center'>
-                                        <h4 className='text-lg font-bold'>{locale == 'en' ? platform.titleEn : platform.title}</h4>
-                                        <p dir={locale === 'ar' ? 'rtl' : 'ltr'} className='text-justify'>{locale == 'en' ? platform.descriptionEn : platform.description}</p>
+                                        <h4 className='text-lg font-bold'>{platform.title}</h4>
+                                        <p dir={locale === 'ar' ? 'rtl' : 'ltr'} className='text-justify'>{platform.description}</p>
                                     </div>
                                 </div>
                             </div>

@@ -1,28 +1,11 @@
 'use client'
-import React, { useCallback, useEffect, useState } from 'react'
+import React from 'react'
 import Marquee from 'react-fast-marquee'
 import Image from 'next/image'
-import axios from 'axios'
+import type { HomeSponsor } from '@/lib/homeContent'
 
-const Sponsors = () => {
-    const [sponsors, setSponsors] = useState<any[]>([])
-
-    const fetchSponsors = useCallback(async () => {
-        try {
-            const { data } = await axios.get('/api/sponser')
-            if (Array.isArray(data.sponsers)) {
-                setSponsors(data.sponsers)
-            }
-        } catch (error: any) {
-            // Sponsors are non-critical; silenced to avoid Lighthouse
-            // "Browser errors logged to console" Best Practices penalty.
-            //  console.error('[Sponsors] fetch error:', error.message)
-        }
-    }, [])
-
-    useEffect(() => {
-        fetchSponsors()
-    }, [fetchSponsors])
+// Client logos, read on the server (lib/homeContent) — no browser fetch, no layout jump.
+const Sponsors = ({ sponsors }: { sponsors: HomeSponsor[] }) => {
 
     return (
         <section>
@@ -33,7 +16,7 @@ const Sponsors = () => {
                         <div style={{ width: '100%' }} />
                     ) : (
                         <Marquee direction='right' speed={40} gradient={false}>
-                            {sponsors.map((sponsor: any) => (
+                            {sponsors.map((sponsor) => (
                                 <div
                                     key={sponsor.id}
                                     style={{

@@ -1,47 +1,27 @@
 import { getLocale, getTranslations } from 'next-intl/server'
-import prisma from '@/prisma/client'
 import Link from 'next/link'
 import Image from 'next/image'
-import { publishedWhere, stripRichText } from '@/lib/blog'
+import { stripRichText } from '@/lib/blog'
+import { getArticlesBySlug, HOME_CASE_STUDIES, HOME_PICKED_ARTICLES, type HomeArticle } from '@/lib/homeContent'
 
-// Fetch the 3 most recent articles at build/request time (Server Component)
-async function getLatestArticles() {
-    try {
-        const timeout = new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('DB timeout')), 3000)
-        )
-        return await Promise.race([
-            prisma.article.findMany({
-                where: publishedWhere(),
-                take: 3,
-                orderBy: { publishedAt: 'desc' },
-                select: {
-                    id: true,
-                    slug: true,
-                    title: true,
-                    titleEn: true,
-                    content: true,
-                    contentEn: true,
-                    img: true,
-                    publishedAt: true,
-                },
-            }),
-            timeout,
-        ]) as Awaited<ReturnType<typeof prisma.article.findMany>>
-    } catch {
-        return []
-    }
+// A slow DB must not hold the home page: after 3 s the block renders without it.
+async function withTimeout(load: Promise<HomeArticle[]>): Promise<HomeArticle[]> {
+    const timeout = new Promise<HomeArticle[]>((resolve) => setTimeout(() => resolve([]), 3000))
+    return Promise.race([load, timeout])
 }
 
 export default async function HomepageBlog() {
-    const [articles, locale, t] = await Promise.all([
-        getLatestArticles(),
+    // Picked buying-intent guides (latest fill a gap) and the three case studies, both
+    // chosen in lib/homeContent — not simply the newest posts.
+    const [articles, caseStudies, locale, t] = await Promise.all([
+        withTimeout(getArticlesBySlug(HOME_PICKED_ARTICLES, 3)),
+        withTimeout(getArticlesBySlug(HOME_CASE_STUDIES)),
         getLocale(),
         getTranslations('blog'),
     ])
 
     // Don't render section if there are no articles yet
-    if (articles.length === 0) return null
+    if (articles.length === 0 && caseStudies.length === 0) return null
 
     const isAr = locale === 'ar'
 
@@ -59,6 +39,28 @@ export default async function HomepageBlog() {
                     {t('homeTeaserSub')}
                 </p>
             </div>
+
+            {/* ── Case studies: our own projects, written up ── */}
+            {caseStudies.length > 0 && (
+                <div className='mb-10'>
+                    <h3 className={`text-lg font-bold text-[#0B2923] mb-4 ${isAr ? 'text-right' : 'text-left'}`}>
+                        {isAr ? 'دراسات حالة من مشروعاتنا' : 'Case studies from our projects'}
+                    </h3>
+                    <ul className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+                        {caseStudies.map((study) => (
+                            <li key={study.id}>
+                                <Link
+                                    href={`/${locale}/blog/${study.slug || study.id}`}
+                                    className={`flex h-full items-center gap-3 rounded-xl border border-[#1E7D67]/30 bg-[#1E7D67]/5 px-4 py-3 font-semibold text-[#0B2923] hover:bg-[#1E7D67]/10 transition-colors ${isAr ? 'text-right' : 'text-left'}`}
+                                >
+                                    <span aria-hidden='true' className='text-[#1E7D67]'>●</span>
+                                    <span className='line-clamp-2'>{isAr ? study.title : (study.titleEn || study.title)}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             {/* ── Article cards ── */}
             <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>

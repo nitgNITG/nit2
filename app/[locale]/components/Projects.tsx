@@ -1,38 +1,25 @@
 'use client'
-import axios from 'axios'
 import Image from 'next/image'
-import React, { useCallback, useEffect, useState } from 'react'
+import React from 'react'
 import Marquee from 'react-fast-marquee'
 import LocaleLink from './LocaleLink'
 import { useLocale, useTranslations } from 'next-intl'
-import { cloudinaryOptimized, isCloudinaryUrl, skipOptimization } from '@/utils/cloudinaryUrl'
+import { cloudinaryOptimized, skipOptimization } from '@/utils/cloudinaryUrl'
+import type { HomeProject } from '@/lib/homeContent'
 
-const Projects = () => {
+// Projects arrive from the server (lib/homeContent) so they are in the indexed HTML.
+const Projects = ({ projects }: { projects: HomeProject[] }) => {
     const t = useTranslations('Navbar')
-    const [projects, setprojects] = useState([])
     const locale = useLocale()
-    const fetchprojects = useCallback(
-        async () => {
-            try {
-                const { data } = await axios.get(`/api/project?lang=${locale}`)
-                setprojects(data.data)
-            } catch (error: any) {
-                return { error: error.message, data: null }
-            }
-        }, [locale]
-    )
-    useEffect(() => {
-        fetchprojects()
-    }, [fetchprojects])
+    if (projects.length === 0) return null
 
     return (
         <section className='p-container pb-10'>
             <div dir='ltr'>
                 <Marquee pauseOnHover direction='right' className='hide-scrollbar items-stretch'>
                     {
-                        projects.map((project: any) => {
-                            const title = locale === 'en' ? project.titleEn : project.title
-                            const desc = locale === 'en' ? project.descriptionEn : project.description
+                        projects.map((project) => {
+                            const { title, description: desc } = project
                             return (
                                 <div
                                     key={project.id}
@@ -67,7 +54,10 @@ const Projects = () => {
                         })
                     }
                 </Marquee>
-                <div className='flex justify-center pt-14'>
+                <div className='flex flex-wrap items-center justify-center gap-4 pt-14'>
+                    <LocaleLink href={'/our-projects'} className='border-2 border-[#1E7D67] text-[#1E7D67] font-bold px-5 py-2.5 rounded-md hover:bg-[#1E7D67] hover:text-white transition-colors'>
+                        {locale === 'en' ? 'See all our projects' : 'شوف كل مشروعاتنا'}
+                    </LocaleLink>
                     <LocaleLink href={'/contact'} target='_blank' className='hidden lg:block bg-gradient-to-r from-[#1E7D67] to-[#0B2923] px-5 py-3 rounded-md'>
                         <span className='text-[#00FFB2] font-bold'>
                             {t('btn')}
