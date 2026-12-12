@@ -5,6 +5,7 @@ import { authAdmin } from "@/lib/predict";
 import { slugify } from "@/utils/slugify";
 import { parsePublishedAt, publishedWhere, stripRichText } from "@/lib/blog";
 import { revalidateBlog } from "@/lib/blogRevalidate";
+import { announcedAtFor } from "@/lib/blogGoLive";
 
 /** Generate a slug that doesn't already exist in the DB */
 async function uniqueSlug(title: string): Promise<string> {
@@ -63,6 +64,8 @@ export async function POST(req: NextRequest) {
                 contentEn: optional(body.get('contentEn')),
                 metaDescEn: optional(body.get('metaDescEn')),
                 ...(publishedAt ? { publishedAt } : {}),
+                // Scheduled → null until the go-live job announces it; otherwise announced now.
+                announcedAt: announcedAtFor(publishedAt),
             }
         })
         revalidateBlog(article.slug)
@@ -78,14 +81,23 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
     try {
         const isAdmin = await authAdmin(req)
-        const where = isAdmin ? undefined : publishedWhere()
-        const { page, pageSize } = readPaging(new URL(req.url).searchParams)
-        const [total, articles] = await Promise.all([
+        const params = new URL(req.url).searchParams
+        // The dashboard filters by status; visitors only ever see published articles.
+        const status = isAdmin ? params.get('status') : 'published'
+        const now = new Date()
+        const where = status === 'scheduled' ? { publishedAt: { gt: now } }
+            : status === 'published' ? publishedWhere(now)
+            : undefined
+        // Scheduled: the next one to go live first. Otherwise newest first.
+        const dir = status === 'scheduled' ? 'asc' as const : 'desc' as const
+        const { page, pageSize } = readPaging(params)
+        const [total, scheduled, articles] = await Promise.all([
             page ? prisma.article.count({ where }) : Promise.resolve(0),
+            isAdmin ? prisma.article.count({ where: { publishedAt: { gt: now } } }) : Promise.resolve(0),
             prisma.article.findMany({
                 where,
                 // id breaks publishedAt ties so pages never repeat or skip an article
-                orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+                orderBy: [{ publishedAt: dir }, { id: dir }],
                 ...(page ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
                 select: {
                     id: true,
@@ -99,8 +111,9 @@ export async function GET(req: NextRequest) {
                 },
             }),
         ])
-        if (!page) return NextResponse.json({ articles }, { status: 200 })
-        return NextResponse.json({ articles, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) }, { status: 200 })
+        const counts = isAdmin ? { scheduled } : {}
+        if (!page) return NextResponse.json({ articles, ...counts }, { status: 200 })
+        return NextResponse.json({ articles, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)), ...counts }, { status: 200 })
     } catch (error: any) {
         return NextResponse.json({ error: error.message, message: "There is error in server!!" }, { status: 400 })
     }

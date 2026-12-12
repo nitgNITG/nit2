@@ -57,8 +57,29 @@ describe("dashboard blog list", () => {
         render(<Articles />);
         const edits = await screen.findAllByRole("link", { name: /Edit/ });
         expect(edits.map((l) => l.getAttribute("href"))).toEqual(["/en/dashboard/blog/article/a1", "/en/dashboard/blog/article/a2"]);
-        expect(screen.getByText("Scheduled")).toBeTruthy();
+        const card = edits[0].closest("article")!;
+        expect(within(card).getByText("Scheduled")).toBeTruthy();
+        expect(within(card).getByText(/Publishes .* · in \d+ (days|hours)/)).toBeTruthy();
         expect(screen.getByText("رابط نص")).toBeTruthy();
+    });
+
+    it("has All / Scheduled / Published tabs, with the number of scheduled articles", async () => {
+        axios.get.mockResolvedValue({ data: { articles: [], scheduled: 3 } });
+        render(<Articles />);
+        const tabs = await screen.findByRole("navigation", { name: "Filter articles" });
+        const links = within(tabs).getAllByRole("link");
+        expect(links.map((l) => l.getAttribute("href"))).toEqual(["/en/dashboard/blog", "/en/dashboard/blog?status=scheduled", "/en/dashboard/blog?status=published"]);
+        expect(links[0].getAttribute("aria-current")).toBe("page");
+        expect(await within(tabs).findByText("3")).toBeTruthy();
+    });
+
+    it("the Scheduled tab asks the API for scheduled articles and keeps the filter in the pager", async () => {
+        axios.get.mockResolvedValue({ data: { articles: [], total: 0, page: 1, pageSize: 12, pages: 1, scheduled: 0 } });
+        render(<Articles filter="scheduled" />);
+        expect(await screen.findByText("No scheduled articles")).toBeTruthy();
+        expect(axios.get).toHaveBeenCalledWith("/api/blog/article?page=1&pageSize=12&status=scheduled");
+        const tabs = screen.getByRole("navigation", { name: "Filter articles" });
+        expect(within(tabs).getByText("Scheduled").closest("a")!.getAttribute("aria-current")).toBe("page");
     });
 });
 
@@ -81,7 +102,7 @@ describe("dashboard blog pagination", () => {
         axios.get.mockResolvedValue({ data: { articles: [card(1)], total: 1, page: 1, pageSize: 12, pages: 1 } });
         render(<Articles />);
         expect(await screen.findByText("Showing 1–1 of 1")).toBeTruthy();
-        expect(screen.queryByRole("navigation")).toBeNull();
+        expect(screen.queryByRole("navigation", { name: "Articles pages" })).toBeNull();
     });
 
     it("explains a page past the end instead of saying there are no articles", async () => {

@@ -13,6 +13,8 @@ const nextConfig = {
     // walk into it (which broke the Windows build) and Vercel copies it whole.
     experimental: {
         serverComponentsExternalPackages: ['prismamysql'],
+        // instrumentation.ts starts the scheduled-articles timer (lib/blogGoLive.ts).
+        instrumentationHook: true,
     },
     async redirects() {
         return [

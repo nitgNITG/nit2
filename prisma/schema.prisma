@@ -210,6 +210,9 @@ model Article {
   // Media & meta
   img         String
   publishedAt DateTime  @default(now())
+  // null = scheduled and not yet announced: the go-live job (lib/blogGoLive.ts) refreshes
+  // the pages and pings IndexNow at publishedAt, then stamps this. Unset on older articles.
+  announcedAt DateTime?
   Section     Section[]
   // AI agent (search_knowledge): null/absent = visible; false hides it from the agent.
   aiVisible   Boolean?

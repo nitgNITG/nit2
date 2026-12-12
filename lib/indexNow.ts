@@ -14,10 +14,18 @@ export function articleUrls(slug: string | null | undefined, publishedAt?: Date 
     return ["ar", "en"].map((locale) => `https://${HOST}/${locale}/blog/${slug}`);
 }
 
+/** True only in the production build of www.nitg-eg.com — not dev, staging or a local copy on the live DB. */
+export function isLiveSite(): boolean {
+    if (process.env.NODE_ENV !== "production") return false;
+    try {
+        return new URL(process.env.NEXT_PUBLIC_BASE_URL ?? `https://${HOST}`).host === HOST;
+    } catch {
+        return false;
+    }
+}
+
 export async function submitToIndexNow(urls: string[]): Promise<void> {
-    if (!urls.length || process.env.NODE_ENV !== "production") return;
-    const base = process.env.NEXT_PUBLIC_BASE_URL ?? `https://${HOST}`;
-    if (new URL(base).host !== HOST) return;
+    if (!urls.length || !isLiveSite()) return;
     try {
         const res = await fetch(INDEXNOW_ENDPOINT, {
             method: "POST",

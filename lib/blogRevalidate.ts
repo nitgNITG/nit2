@@ -8,6 +8,8 @@ export function revalidateBlog(...slugs: (string | null | undefined)[]) {
             revalidatePath(`/${locale}`, "page");
             for (const slug of slugs) if (slug) revalidatePath(`/${locale}/blog/${slug}`, "page");
         }
+        revalidatePath("/sitemap.xml");
+        revalidatePath("/llms.txt");
     } catch {
         // Outside a request (scripts/tests) there is nothing to revalidate.
     }

@@ -8,13 +8,15 @@ const LocaleLink = ({
     href,
     target,
     className,
-    onClick
+    onClick,
+    'aria-current': ariaCurrent,
 }: {
     children: React.ReactNode,
     href: string,
     target?: string,
     className?: string,
     onClick?: () => void,
+    'aria-current'?: 'page',
 }) => {
     const locale = useLocale()
     return (
@@ -24,6 +26,7 @@ const LocaleLink = ({
             target={target}
             className={className || ""}
             onClick={onClick}
+            aria-current={ariaCurrent}
         >
             {children}
         </Link>

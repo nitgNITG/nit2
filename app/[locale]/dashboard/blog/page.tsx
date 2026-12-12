@@ -1,8 +1,11 @@
-import Articles from "../components/Articles"
+import Articles, { type ArticleFilter } from "../components/Articles"
 import LocaleLink from "../../components/LocaleLink"
 
-const Blog = ({ searchParams }: { searchParams: { page?: string } }) => {
+const FILTERS: ArticleFilter[] = ['all', 'scheduled', 'published']
+
+const Blog = ({ searchParams }: { searchParams: { page?: string; status?: string } }) => {
     const page = Math.max(1, Math.floor(Number(searchParams.page)) || 1)
+    const status: ArticleFilter = FILTERS.includes(searchParams.status as ArticleFilter) ? searchParams.status as ArticleFilter : 'all'
 
     return (
         <div className='dashboard-container py-5 lg:py-10 space-y-10'>
@@ -14,7 +17,7 @@ const Blog = ({ searchParams }: { searchParams: { page?: string } }) => {
                     Add article
                 </LocaleLink>
             </div>
-            <Articles page={page} />
+            <Articles page={page} filter={status} />
         </div>
     )
 }

@@ -5,6 +5,7 @@ import { authAdmin } from "@/lib/predict";
 import { slugify } from "@/utils/slugify";
 import { isScheduled, parsePublishedAt, SECTION_ORDER } from "@/lib/blog";
 import { revalidateBlog } from "@/lib/blogRevalidate";
+import { announcedAtFor } from "@/lib/blogGoLive";
 
 const ARTICLE_FIELDS = {
     id: true,
@@ -67,7 +68,10 @@ export async function PUT(req: NextRequest, { params }: { params: { aricleId: st
 
         const publishedAt = parsePublishedAt(body.get('publishedAt'))
         if (publishedAt === null) return NextResponse.json({ message: 'Invalid publish date' }, { status: 400 })
-        if (publishedAt) data.publishedAt = publishedAt
+        if (publishedAt) {
+            data.publishedAt = publishedAt
+            data.announcedAt = announcedAtFor(publishedAt)
+        }
 
         const rawSlug = body.get('slug')
         if (typeof rawSlug === 'string' && rawSlug.trim()) {
