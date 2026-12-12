@@ -1,8 +1,11 @@
 name: Daily Article Publisher
 
 on:
-  schedule:
-    - cron: '0 7 * * *'   # 07:00 UTC = 09:00 Cairo (EET = UTC+2)
+  # Schedule OFF since 2026-12-12. The rotation picked TOPICS[dayOfYear % 14], and a weekly
+  # run moves dayOfYear by 7, so every Thursday alternated between the same two topics
+  # (restaurant POS / Saudi e-learning): 8 near-duplicate articles Oct–Dec 2026, unreviewed,
+  # 3 short sections, no sources. Articles now go through pm/seo-content (spec + review).
+  # Manual runs (workflow_dispatch with a topic) still work.
   workflow_dispatch:
     inputs:
       topic_override:
