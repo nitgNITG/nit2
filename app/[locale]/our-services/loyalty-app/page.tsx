@@ -8,7 +8,6 @@ import LoyaltyMarkets from './components/LoyaltyMarkets'
 import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import LoyaltyProcess from './components/LoyaltyProcess'
-import LoyaltyPricing from './components/LoyaltyPricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -31,7 +30,6 @@ export default function LoyaltyPage({ params: { locale } }: { params: { locale: 
             <ScrollReveal><ServiceOfferings service="loyalty" /></ScrollReveal>
             <ProjectShowcaseSection service='loyalty-app' />
             <ScrollReveal><LoyaltyProcess /></ScrollReveal>
-            <ScrollReveal><LoyaltyPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="loyalty" /></ScrollReveal>
             <ScrollReveal><Contact key='loyalty-contact' /></ScrollReveal>
             <Footer />

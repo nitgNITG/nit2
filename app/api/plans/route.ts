@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/prisma/client";
 import { authAdmin } from "@/lib/predict";
 
-// Public: GET all active plans (optionally filtered by service)
+// GET active plans (optionally filtered by service). The site shows no prices any more
+// (decision 2026-12-12), so only the admin dashboard gets price and currency.
 export async function GET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
@@ -15,7 +16,9 @@ export async function GET(req: NextRequest) {
             },
             orderBy: [{ service: "asc" }, { order: "asc" }],
         });
-        return NextResponse.json({ plans }, { status: 200 });
+        if (await authAdmin(req)) return NextResponse.json({ plans }, { status: 200 });
+        const publicPlans = plans.map(({ price: _price, currency: _currency, ...rest }) => rest);
+        return NextResponse.json({ plans: publicPlans }, { status: 200 });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

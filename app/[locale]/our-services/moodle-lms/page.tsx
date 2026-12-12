@@ -9,7 +9,6 @@ import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import MoodleMarkets from './components/MoodleMarkets'
 import MoodleProcess from './components/MoodleProcess'
-import MoodlePricing from './components/MoodlePricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -32,7 +31,6 @@ export default function MoodlePage({ params: { locale } }: { params: { locale: s
             <ScrollReveal><ServiceOfferings service="moodle" /></ScrollReveal>
             <ProjectShowcaseSection service='moodle-lms' />
             <ScrollReveal><MoodleProcess /></ScrollReveal>
-            <ScrollReveal><MoodlePricing /></ScrollReveal>
             <ScrollReveal><RelatedGuides service="moodle" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="moodle" /></ScrollReveal>
             <ScrollReveal><Contact key='moodle-contact' /></ScrollReveal>

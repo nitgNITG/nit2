@@ -8,7 +8,6 @@ import DeliveryMarkets from './components/DeliveryMarkets'
 import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import DeliveryProcess from './components/DeliveryProcess'
-import DeliveryPricing from './components/DeliveryPricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -31,7 +30,6 @@ export default function DeliveryPage({ params: { locale } }: { params: { locale:
             <ScrollReveal><ServiceOfferings service="delivery" /></ScrollReveal>
             <ProjectShowcaseSection service='delivery-app' />
             <ScrollReveal><DeliveryProcess /></ScrollReveal>
-            <ScrollReveal><DeliveryPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="delivery" /></ScrollReveal>
             <ScrollReveal><Contact key='delivery-contact' /></ScrollReveal>
             <Footer />

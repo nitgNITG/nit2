@@ -71,7 +71,7 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
             },
             {
                 q: 'كم تكلفة إنشاء منصة تعليمية؟',
-                a: 'تختلف تكلفة إنشاء منصة تعليمية حسب عدد المستخدمين والمميزات (تطبيق جوال، بث مباشر، اختبارات، تكامل أنظمة). نقدم باقات مرنة تبدأ من إعداد منصة Moodle أساسية وحتى منصة مخصصة كاملة — تواصل معنا لعرض سعر مفصّل خلال 24 ساعة.',
+                a: 'تختلف تكلفة إنشاء منصة تعليمية حسب عدد المستخدمين والمميزات (تطبيق جوال، بث مباشر، اختبارات، تكامل أنظمة). نقدم باقات مرنة من إعداد منصة Moodle أساسية حتى منصة مخصصة كاملة — تواصل معنا لعرض سعر مفصّل خلال 24 ساعة.',
             },
             {
                 q: 'كيف أنشئ منصة تعليمية إلكترونية لمدرستي أو جامعتي؟',
@@ -136,7 +136,7 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
         en: [
             {
                 q: 'How much does eCommerce app development cost in Egypt?',
-                a: 'eCommerce app development starts from $3,000 for an iOS & Android app with a full admin dashboard. The price increases based on features like multi-vendor, shipping integrations, or ERP connections.',
+                a: 'The cost depends on the app type (single store or multi-vendor), its features, and the payment and shipping integrations it needs, such as multi-vendor support or ERP connections. We build one iOS & Android app with a full admin dashboard — contact us for a detailed quote within 24 hours.',
             },
             {
                 q: 'Do you support Gulf payment gateways?',

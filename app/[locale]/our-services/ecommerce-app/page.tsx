@@ -9,7 +9,6 @@ import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import EcommerceMarkets from './components/EcommerceMarkets'
 import EcommerceProcess from './components/EcommerceProcess'
-import EcommercePricing from './components/EcommercePricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -32,7 +31,6 @@ export default function EcommercePage({ params: { locale } }: { params: { locale
             <ScrollReveal><ServiceOfferings service="ecommerce" /></ScrollReveal>
             <ProjectShowcaseSection service='ecommerce-app' />
             <ScrollReveal><EcommerceProcess /></ScrollReveal>
-            <ScrollReveal><EcommercePricing /></ScrollReveal>
             <ScrollReveal><RelatedGuides service="ecommerce" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="ecommerce" /></ScrollReveal>
             <ScrollReveal><Contact key='ecommerce-contact' /></ScrollReveal>

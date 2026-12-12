@@ -8,7 +8,6 @@ import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import WebMarkets from './components/WebMarkets'
 import WebProcess from './components/WebProcess'
-import WebPricing from './components/WebPricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -31,7 +30,6 @@ export default function WebsiteDesignPage({ params: { locale } }: { params: { lo
             <ScrollReveal><ServiceOfferings service="web" /></ScrollReveal>
             <ProjectShowcaseSection service='website-design' />
             <ScrollReveal><WebProcess /></ScrollReveal>
-            <ScrollReveal><WebPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="web" /></ScrollReveal>
             <ScrollReveal><Contact key='web-contact' /></ScrollReveal>
             <Footer />

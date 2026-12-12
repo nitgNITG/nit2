@@ -8,7 +8,6 @@ import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import IosMarkets from './components/IosMarkets'
 import IosProcess from './components/IosProcess'
-import IosPricing from './components/IosPricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -31,7 +30,6 @@ export default function IosPage({ params: { locale } }: { params: { locale: stri
             <ScrollReveal><ServiceOfferings service="ios" /></ScrollReveal>
             <ProjectShowcaseSection service='ios-app' />
             <ScrollReveal><IosProcess /></ScrollReveal>
-            <ScrollReveal><IosPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="ios" /></ScrollReveal>
             <ScrollReveal><Contact key='ios-contact' /></ScrollReveal>
             <Footer />

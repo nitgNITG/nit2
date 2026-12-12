@@ -13,7 +13,6 @@ import EduHeader from './components/EduHeader'
 import EduFeatures from './components/EduFeatures'
 import EduMarkets from './components/EduMarkets'
 import EduProcess from './components/EduProcess'
-import EduPricing from './components/EduPricing'
 
 import { unstable_setRequestLocale } from "next-intl/server";
 
@@ -31,7 +30,6 @@ export default function EducationalPlatformsPage({ params: { locale } }: { param
             <ScrollReveal><ServiceOfferings service="edu" /></ScrollReveal>
             <ProjectShowcaseSection service='educational-platforms' />
             <ScrollReveal><EduProcess /></ScrollReveal>
-            <ScrollReveal><EduPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="edu" /></ScrollReveal>
             <ScrollReveal><Contact key='edu-contact' /></ScrollReveal>
             <Footer />

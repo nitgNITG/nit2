@@ -8,7 +8,6 @@ import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import AndroidMarkets from './components/AndroidMarkets'
 import AndroidProcess from './components/AndroidProcess'
-import AndroidPricing from './components/AndroidPricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -31,7 +30,6 @@ export default function AndroidPage({ params: { locale } }: { params: { locale: 
             <ScrollReveal><ServiceOfferings service="android" /></ScrollReveal>
             <ProjectShowcaseSection service='android-app' />
             <ScrollReveal><AndroidProcess /></ScrollReveal>
-            <ScrollReveal><AndroidPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="android" /></ScrollReveal>
             <ScrollReveal><Contact key='android-contact' /></ScrollReveal>
             <Footer />

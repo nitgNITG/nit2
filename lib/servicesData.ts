@@ -302,7 +302,7 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
       },
     ],
     relatedProjects: [
-      { nameEn: "PayPoints", nameAr: "بايبوينس", href: "/our-projects" },
+      { nameEn: "PayPoins", nameAr: "بايبوينس", href: "/our-projects" },
     ],
   },
 
@@ -552,7 +552,7 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
     ],
     relatedProjects: [
       { nameEn: "Buzz", nameAr: "باز", href: "/our-projects" },
-      { nameEn: "PayPoints", nameAr: "بايبوينس", href: "/our-projects" },
+      { nameEn: "PayPoins", nameAr: "بايبوينس", href: "/our-projects" },
     ],
   },
 

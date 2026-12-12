@@ -13,7 +13,6 @@ import AIEduHeader from './components/AIEduHeader'
 import AIEduFeatures from './components/AIEduFeatures'
 import AIEduMarkets from './components/AIEduMarkets'
 import AIEduProcess from './components/AIEduProcess'
-import AIEduPricing from './components/AIEduPricing'
 
 import { unstable_setRequestLocale } from "next-intl/server";
 
@@ -31,7 +30,6 @@ export default function AIEducationalPlatformsPage({ params: { locale } }: { par
             <ScrollReveal><ServiceOfferings service="aiEdu" /></ScrollReveal>
             <ProjectShowcaseSection service='ai-educational-platforms' />
             <ScrollReveal><AIEduProcess /></ScrollReveal>
-            <ScrollReveal><AIEduPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="aiEdu" /></ScrollReveal>
             <ScrollReveal><Contact key='ai-edu-contact' /></ScrollReveal>
             <Footer />

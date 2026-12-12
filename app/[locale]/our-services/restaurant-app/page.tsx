@@ -8,7 +8,6 @@ import RestaurantMarkets from './components/RestaurantMarkets'
 import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import RestaurantProcess from './components/RestaurantProcess'
-import RestaurantPricing from './components/RestaurantPricing'
 import Contact from '../../components/Contact'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
@@ -31,7 +30,6 @@ export default function RestaurantPage({ params: { locale } }: { params: { local
             <ScrollReveal><ServiceOfferings service="restaurant" /></ScrollReveal>
             <ProjectShowcaseSection service='restaurant-app' />
             <ScrollReveal><RestaurantProcess /></ScrollReveal>
-            <ScrollReveal><RestaurantPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="restaurant" /></ScrollReveal>
             <ScrollReveal><Contact key='restaurant-contact' /></ScrollReveal>
             <Footer />

@@ -13,7 +13,6 @@ import SchoolHeader from './components/SchoolHeader'
 import SchoolFeatures from './components/SchoolFeatures'
 import SchoolMarkets from './components/SchoolMarkets'
 import SchoolProcess from './components/SchoolProcess'
-import SchoolPricing from './components/SchoolPricing'
 
 import { unstable_setRequestLocale } from "next-intl/server";
 
@@ -31,7 +30,6 @@ export default function SchoolManagementPage({ params: { locale } }: { params: {
             <ScrollReveal><ServiceOfferings service="school" /></ScrollReveal>
             <ProjectShowcaseSection service='school-management' />
             <ScrollReveal><SchoolProcess /></ScrollReveal>
-            <ScrollReveal><SchoolPricing /></ScrollReveal>
             <ScrollReveal><FAQSection page="school" /></ScrollReveal>
             <ScrollReveal><Contact key='school-contact' /></ScrollReveal>
             <Footer />
