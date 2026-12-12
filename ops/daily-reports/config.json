@@ -1,0 +1,18 @@
+{
+  "workspace_id": "90152489100",
+  "space_id": "901510635971",
+  "default_pm": ["ahmed.ncit@gmail.com", "ahmed@nitg-eg.com"],
+  "exclude_folders": ["1200390000011120", "1200390000011148"],
+  "weekend_days": [5],
+  "counted_statuses": ["in progress", "blocked", "in review", "ready to deploy"],
+  "people": {
+    "112653371": { "name": "زياد توكل" },
+    "314623057": { "name": "عمر أبو الخير" },
+    "112653790": { "name": "عبد الرحيم صقر" },
+    "170547757": { "name": "أحمد إبراهيم", "personal_email": false }
+  },
+  "projects": {
+    "1200390000011117": { "name": "💳 PayPoints", "github_repo": "nitgNITG/mostasmer" },
+    "1200390000011841": { "name": "🎓 BENU — EXVERINA" }
+  }
+}

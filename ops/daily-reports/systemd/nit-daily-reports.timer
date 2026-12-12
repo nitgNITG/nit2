@@ -1,0 +1,9 @@
+[Unit]
+Description=NIT daily reports at 20:00 Cairo time
+
+[Timer]
+OnCalendar=*-*-* 20:00:00 Africa/Cairo
+Persistent=true
+
+[Install]
+WantedBy=timers.target
