@@ -4,6 +4,7 @@
 import prisma from "@/lib/prismaMysql";
 import { notifyTelegram } from "@/lib/telegram";
 import { mailerConfigured, sendEmail } from "@/lib/mailer";
+import { ttlCache } from "@/lib/ttlCache";
 
 const EMAILS_KEY = "admin_alert_emails";
 const WHATSAPP_KEY = "support_whatsapp";
@@ -27,6 +28,19 @@ export async function adminAlertEmails(): Promise<string[]> {
 /** The public support WhatsApp shown to a user who is blocked. PlatformSetting → env. */
 export async function supportWhatsapp(): Promise<string> {
     return setting(WHATSAPP_KEY, "SUPPORT_WHATSAPP");
+}
+
+// The chat widget shows it on every page view: kept 60 s per process. Saving it
+// (PUT /api/server-settings) clears this process's copy; others follow within 60 s.
+const whatsappCache = ttlCache(60_000, () => supportWhatsapp());
+
+/** supportWhatsapp(), up to 60 s old — for the public widget config. */
+export async function supportWhatsappCached(): Promise<string> {
+    return whatsappCache.get();
+}
+
+export function clearSupportWhatsappCache(): void {
+    whatsappCache.clear();
 }
 
 /** Send an admin alert to Telegram + email. Best-effort; each channel independent.
