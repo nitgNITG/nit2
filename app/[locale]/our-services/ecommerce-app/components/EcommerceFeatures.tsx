@@ -24,8 +24,8 @@ const features = [
         id: 3,
         title: 'Payment Gateway Integration',
         titleAr: 'تكامل بوابات الدفع',
-        desc: 'Full integration with Fawry, PayMob, Stripe, PayPal, COD and all major Egyptian & Gulf payment methods.',
-        descAr: 'تكامل كامل مع فوري، PayMob، Stripe، PayPal، الدفع عند الاستلام وكل وسائل الدفع.',
+        desc: 'Full integration with Fawry, PayMob, Stripe, PayPal, Tabby and Tamara instalments, COD and all major Egyptian & Gulf payment methods.',
+        descAr: 'تكامل كامل مع فوري، PayMob، Stripe، PayPal، التقسيط عبر تابي وتمارا، الدفع عند الاستلام وكل وسائل الدفع.',
     },
     {
         id: 4,

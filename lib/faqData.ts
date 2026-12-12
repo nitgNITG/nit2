@@ -110,7 +110,7 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
         ar: [
             {
                 q: 'هل تدعمون بوابات الدفع الخليجية؟',
-                a: 'نعم، ندعم جميع بوابات الدفع الخليجية: مدى (السعودية)، KNET (الكويت)، STC Pay، Apple Pay، Google Pay، وبوابات الدفع المصرية (فوري، فودافون كاش).',
+                a: 'نعم، ندعم جميع بوابات الدفع الخليجية: مدى (السعودية)، KNET (الكويت)، STC Pay، Apple Pay، Google Pay، والتقسيط عبر تابي وتمارا، وبوابات الدفع المصرية (فوري، فودافون كاش).',
             },
             {
                 q: 'هل يعمل التطبيق على iOS وAndroid معاً؟',
@@ -140,7 +140,7 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
             },
             {
                 q: 'Do you support Gulf payment gateways?',
-                a: 'Yes, we support all Gulf payment gateways: Mada (Saudi Arabia), KNET (Kuwait), STC Pay, Apple Pay, Google Pay, and Egyptian gateways (Fawry, Vodafone Cash).',
+                a: 'Yes, we support all Gulf payment gateways: Mada (Saudi Arabia), KNET (Kuwait), STC Pay, Apple Pay, Google Pay, Tabby and Tamara instalments (buy now, pay later), and Egyptian gateways (Fawry, Vodafone Cash).',
             },
             {
                 q: 'Does the app work on both iOS and Android?',
