@@ -14,6 +14,7 @@ const { mongo, authAdmin } = vi.hoisted(() => ({
 }));
 vi.mock("@/prisma/client", () => ({ default: mongo }));
 vi.mock("@/lib/predict", () => ({ authAdmin }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }));
 
 import { GET } from "@/app/api/plans/route";
 import { FAQS } from "@/lib/faqData";
