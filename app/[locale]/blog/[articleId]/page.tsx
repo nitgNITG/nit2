@@ -7,6 +7,7 @@ import RichText from '../../components/RichText'
 import { articleJsonLd, isThinArticle, stripRichText } from '@/lib/blog'
 import { getArticle } from './getArticle'
 import { localeAlternates } from '@/lib/seo/alternates'
+import { movedArticleTarget } from '@/lib/blogRedirects'
 
 import { unstable_setRequestLocale } from "next-intl/server";
 
@@ -56,14 +57,23 @@ export default async function ArticlePage(
     { params }: { params: { articleId: string; locale: string } }
 ) {
     unstable_setRequestLocale(params.locale);
+    const toArticle = (slug: string) => permanentRedirect(`/${params.locale}/blog/${encodeURIComponent(slug)}`)
+
+    // A merged intro-only article moves for good to its full article — checked before the
+    // DB so the redirect still works once the old article is deleted (lib/blogRedirects.ts).
+    const moved = movedArticleTarget(params.articleId)
+    if (moved) toArticle(moved)
+
     const article = await getArticle(params.articleId)
     if (!article) notFound()
 
+    // Its old id URL goes straight to the final address (one hop, not id → old slug → new).
+    const movedById = article.slug ? movedArticleTarget(article.slug) : null
+    if (movedById) toArticle(movedById)
+
     // An article opened by its old id URL moves for good to its slug URL, so Google keeps
     // one address per article (the id URLs still get clicks from the old index).
-    if (article.slug && params.articleId === article.id) {
-        permanentRedirect(`/${params.locale}/blog/${encodeURIComponent(article.slug)}`)
-    }
+    if (article.slug && params.articleId === article.id) toArticle(article.slug)
 
     const isAr = params.locale === 'ar'
     const dir = isAr ? 'rtl' : 'ltr'

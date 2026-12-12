@@ -4,6 +4,7 @@ import Link from 'next/link'
 import prisma from '@/prisma/client'
 import { getLocale } from 'next-intl/server'
 import { publishedWhere, stripRichText } from '@/lib/blog'
+import { MOVED_ARTICLE_SLUGS } from '@/lib/blogRedirects'
 
 const PAGE_SIZE = 9
 
@@ -14,7 +15,8 @@ async function getArticlesPage(page: number) {
         )
         return await Promise.race([
             (async () => {
-                const where = publishedWhere()
+                // Merged intro-only articles redirect to their full article — not listed.
+                const where = { ...publishedWhere(), NOT: { slug: { in: [...MOVED_ARTICLE_SLUGS] } } }
                 const [total, articles] = await Promise.all([
                     prisma.article.count({ where }),
                     prisma.article.findMany({
