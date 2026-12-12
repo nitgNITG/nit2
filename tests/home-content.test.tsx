@@ -11,11 +11,24 @@ vi.mock("next-intl/server", () => ({
     getTranslations: async () => (key: string) => key,
 }));
 const locale = vi.hoisted(() => ({ current: "ar" }));
+vi.mock("next-intl", async () => {
+    // The real site text, so repeated headings show up as repeated words.
+    const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const text = (l: string) => JSON.parse(readFileSync(`public/languages/${l}.json`, "utf8"));
+    return {
+        useLocale: () => locale.current,
+        useTranslations: (ns: string) => (key: string) =>
+            [ns, ...key.split(".")].reduce((o, k) => o?.[k], text(locale.current)) ?? key,
+    };
+});
 
 import { getHomeProjects, getHomeSponsors, getArticlesBySlug, HOME_CASE_STUDIES, HOME_PICKED_ARTICLES } from "@/lib/homeContent";
 import HomepageBlog from "@/app/[locale]/components/HomepageBlog";
 import { websiteJsonLd } from "@/lib/seo/website";
 import { generateMetadata } from "@/app/[locale]/page";
+import OurServices from "@/app/[locale]/components/OurServices";
+import ServiceCards from "@/app/[locale]/components/ServiceCards";
+import HomepageServices from "@/app/[locale]/components/HomepageServices";
 
 const FUTURE = new Date(Date.now() + 24 * 3600 * 1000);
 const article = (slug: string, title: string, publishedAt = new Date("2026-12-01T00:00:00Z")) =>
@@ -87,5 +100,40 @@ describe("home SEO head", () => {
         expect(ld.name).toBe("N.I.T");
         expect(ld.alternateName).toContain("الشركة الوطنية لهندسة البرمجيات");
         expect(ld.url).toBe("https://www.nitg-eg.com/");
+    });
+});
+
+// H7 (2026-12-12): the three service sections at the top of the home page said the
+// same thing twice — two H2s with one meaning, the H3s «منصات Moodle التعليمية» /
+// «تطبيقات التجارة الإلكترونية» twice, and the blog link styled as a service H3.
+describe("home service sections: no repeated headings", () => {
+    const headings = (html: string) =>
+        Array.from(html.matchAll(/<(h[23])[^>]*>([\s\S]*?)<\/\1>/g)).map((m) => `${m[1]} ${m[2].replace(/<[^>]+>/g, "").trim()}`);
+
+    it.each(["ar", "en"])("%s: every H2/H3 of the three sections is said once", async (l) => {
+        locale.current = l;
+        const html =
+            renderToStaticMarkup(<OurServices />) +
+            renderToStaticMarkup(await ServiceCards()) +
+            renderToStaticMarkup(await HomepageServices());
+        const list = headings(html);
+        expect(new Set(list).size).toBe(list.length);
+        expect(list.filter((h) => h.startsWith("h2"))).toHaveLength(3);
+    });
+
+    it("the short services list is text and the blog card is a link, not headings", async () => {
+        locale.current = "ar";
+        expect(renderToStaticMarkup(<OurServices />)).not.toMatch(/<h3/);
+        const cards = renderToStaticMarkup(await ServiceCards());
+        expect(headings(cards)).not.toContain("h3 مدونة ومحتوى لجذب العملاء");
+        expect(cards).toContain("مدونة ومحتوى لجذب العملاء");
+        expect(cards).toContain('href="/ar/blog"');
+    });
+
+    it("the specializations section has its own H2", async () => {
+        locale.current = "ar";
+        expect(headings(renderToStaticMarkup(await HomepageServices()))).toContain("h2 تخصصنا: منصات Moodle والمتاجر الإلكترونية");
+        locale.current = "en";
+        expect(headings(renderToStaticMarkup(await HomepageServices()))).toContain("h2 Our Focus: Moodle LMS &amp; eCommerce Stores");
     });
 });

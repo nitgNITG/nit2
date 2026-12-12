@@ -28,10 +28,10 @@ and cached, so the cost is low. With `defer` it works the same, a moment later.
 | `data-beside` | CSS selector of another floating button to stand next to (same row, same size, on its side facing the middle of the screen); follows it when it loads late, resizes, is dragged, or moves after a click / CSS transition (e.g. a side drawer opening) | — |
 | `data-gap` | space between the two buttons, px | `12` |
 
-**Where it runs.** nitg-eg.com only *serves* the file: the site itself keeps
-Isharat alone and does not load ours (decision 2026-12-06). First site: London
-Academy (laeuk.com), in place of its theme's six-choice panel. A site that also
-has Isharat stands ours beside it:
+**Where it runs.** nitg-eg.com serves the file for every site and, since
+2026-12-12, shows it too, beside Isharat (`app/[locale]/layout.tsx`, the snippet
+below). London Academy (laeuk.com) loads it in place of its theme's six-choice
+panel. A site that also has Isharat stands ours beside it:
 
 ```html
 <script src="https://www.nitg-eg.com/widgets/a11y.js" defer data-beside="#isharat-widget-trigger-button"

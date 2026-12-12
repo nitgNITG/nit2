@@ -89,4 +89,15 @@ describe("Isharat accessibility widget", () => {
         expect(layout).not.toContain("script-dga-kfu-v1.3.js");
         expect(layout).toContain("<IsharatWidget");
     });
+
+    it("shows our accessibility widget beside Isharat's button, not on top of it (2026-12-12)", async () => {
+        const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+        const layout = readFileSync("app/[locale]/layout.tsx", "utf8");
+        const tag = layout.match(/<script\s+src="\/widgets\/a11y\.js"[\s\S]*?\/>/)?.[0] ?? "";
+        expect(tag).toContain("defer");
+        expect(tag).toContain('data-beside="#isharat-widget-trigger-button"');
+        expect(tag).toContain('data-offset="96"');
+        // The widget writes data-nit-a11y on <html> before React hydrates.
+        expect(layout).toMatch(/<html[^>]*suppressHydrationWarning/);
+    });
 });

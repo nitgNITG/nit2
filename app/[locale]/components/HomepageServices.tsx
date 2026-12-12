@@ -15,9 +15,10 @@ const HomepageServices = async () => {
                         {isAr ? 'تخصصاتنا' : 'Our Specializations'}
                     </span>
                     <h2 className='text-2xl md:text-3xl font-bold text-[#0B2923]'>
+                        {/* H7 (2026-12-12): its own heading, not a rewording of OurServices' H2. */}
                         {isAr
-                            ? 'حلول برمجية لمصر والخليج'
-                            : 'Software Solutions for Egypt & the Gulf'}
+                            ? 'تخصصنا: منصات Moodle والمتاجر الإلكترونية'
+                            : 'Our Focus: Moodle LMS & eCommerce Stores'}
                     </h2>
                     <p className='text-gray-500 max-w-xl mx-auto text-sm'>
                         {isAr

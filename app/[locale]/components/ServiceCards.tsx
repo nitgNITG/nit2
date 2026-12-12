@@ -55,6 +55,7 @@ const cards = [
         descEn: 'Read our expert articles on LMS, eCommerce, delivery & loyalty app development in Egypt & Gulf.',
         descAr: 'اقرأ مقالاتنا المتخصصة في المنصات والتجارة الإلكترونية والتوصيل وأنظمة الولاء في مصر والخليج.',
         href: '/blog',
+        notAService: true, // H7: a link to the blog, so no H3 among the services
         color: 'from-[#1E7D67] to-[#0B2923]',
     },
 ]
@@ -82,42 +83,45 @@ const ServiceCards = async () => {
 
             {/* Cards grid */}
             <div className='grid grid-cols-12 gap-5'>
-                {cards.map((card) => (
-                    <div key={card.num} className='col-span-12 md:col-span-6 lg:col-span-4'>
-                        <LocaleLink
-                            href={card.href}
-                            className='group relative block h-full bg-white/5 border border-white/10 rounded-xl p-7 hover:bg-white/10 hover:border-[#00FFB2]/30 transition-all duration-200 overflow-hidden'
-                        >
-                            {/* Number watermark */}
-                            <div aria-hidden='true' className={`absolute -top-3 text-[80px] font-black text-white/5 leading-none select-none ${isAr ? '-right-3' : '-left-3'}`}>
-                                {card.num}
-                            </div>
+                {cards.map((card) => {
+                    const Title = card.notAService ? 'p' : 'h3'
+                    return (
+                        <div key={card.num} className='col-span-12 md:col-span-6 lg:col-span-4'>
+                            <LocaleLink
+                                href={card.href}
+                                className='group relative block h-full bg-white/5 border border-white/10 rounded-xl p-7 hover:bg-white/10 hover:border-[#00FFB2]/30 transition-all duration-200 overflow-hidden'
+                            >
+                                {/* Number watermark */}
+                                <div aria-hidden='true' className={`absolute -top-3 text-[80px] font-black text-white/5 leading-none select-none ${isAr ? '-right-3' : '-left-3'}`}>
+                                    {card.num}
+                                </div>
 
-                            {/* Accent line */}
-                            <div className={`w-10 h-1 rounded-full bg-gradient-to-r ${card.color} mb-5 ${isAr ? 'ml-auto' : ''}`} />
+                                {/* Accent line */}
+                                <div className={`w-10 h-1 rounded-full bg-gradient-to-r ${card.color} mb-5 ${isAr ? 'ml-auto' : ''}`} />
 
-                            <div className='mb-4'>
-                                <h3 className={`text-white font-bold text-xl leading-snug ${isAr ? 'text-right' : 'text-left'}`}>
-                                    {isAr ? card.titleAr : card.titleEn}
-                                </h3>
-                            </div>
+                                <div className='mb-4'>
+                                    <Title className={`text-white font-bold text-xl leading-snug ${isAr ? 'text-right' : 'text-left'}`}>
+                                        {isAr ? card.titleAr : card.titleEn}
+                                    </Title>
+                                </div>
 
-                            <div className='mb-6'>
-                                <p className={`text-white/60 text-sm leading-relaxed ${isAr ? 'text-right' : 'text-left'}`}>
-                                    {isAr ? card.descAr : card.descEn}
-                                </p>
-                            </div>
+                                <div className='mb-6'>
+                                    <p className={`text-white/60 text-sm leading-relaxed ${isAr ? 'text-right' : 'text-left'}`}>
+                                        {isAr ? card.descAr : card.descEn}
+                                    </p>
+                                </div>
 
-                            <div className={`flex items-center ${isAr ? 'justify-end' : 'justify-start'}`}>
-                                <span className='text-[#00FFB2] text-sm font-bold flex items-center gap-1'>
-                                    {isAr
-                                        ? <>اكتشف المزيد<span className='inline-block group-hover:-translate-x-1 transition-transform duration-200'>←</span></>
-                                        : <>Learn more<span className='inline-block group-hover:translate-x-1 transition-transform duration-200'>→</span></>}
-                                </span>
-                            </div>
-                        </LocaleLink>
-                    </div>
-                ))}
+                                <div className={`flex items-center ${isAr ? 'justify-end' : 'justify-start'}`}>
+                                    <span className='text-[#00FFB2] text-sm font-bold flex items-center gap-1'>
+                                        {isAr
+                                            ? <>اكتشف المزيد<span className='inline-block group-hover:-translate-x-1 transition-transform duration-200'>←</span></>
+                                            : <>Learn more<span className='inline-block group-hover:translate-x-1 transition-transform duration-200'>→</span></>}
+                                    </span>
+                                </div>
+                            </LocaleLink>
+                        </div>
+                    )
+                })}
             </div>
         </section>
     )

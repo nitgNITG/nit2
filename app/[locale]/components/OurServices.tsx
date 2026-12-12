@@ -49,7 +49,8 @@ const OurServices = () => {
                                 <li key={s.id} className={clsx('px-10 py-3', { 'bg-white rounded-xl': i === 0 })}>
                                     <div className='flex items-center gap-3 justify-start flex-row-reverse'>
                                         <div className={clsx('flex flex-1 min-w-0 flex-col gap-1', isAr ? 'items-end' : 'items-start')}>
-                                            <h3 className={clsx('text-base font-bold w-10/12', isAr ? 'text-right' : 'text-left')}>{s.title}</h3>
+                                            {/* H7: plain text — the same titles are the H3s of the two service cards below. */}
+                                            <p className={clsx('text-base font-bold w-10/12', isAr ? 'text-right' : 'text-left')}>{s.title}</p>
                                             <p className={clsx('text-sm text-gray-500 lg:w-10/12', isAr ? 'text-right' : 'text-left')}>{s.desc}</p>
                                         </div>
                                         <div className='text-[88px] leading-none bg-clip-text text-transparent bg-gradient-to-b from-[#00FFCD] to-[#00997a9c] flex-shrink-0 w-16 text-center'>
