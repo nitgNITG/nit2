@@ -3,7 +3,9 @@
  * same topic. Decision 2026-12-12 (pm/seo-content/STUBS-39-2026-12-12.md): 33 of the 39
  * stubs the daily publisher left (Jul → Oct 2026) were near-duplicates of each other or of
  * a full article; they answer with a 308 to that article and leave the blog list. The other
- * 6 stay and get completed (two of them are targets below). Old slug → target slug, both
+ * 6 stay and get completed (two of them are targets below). The 6 at the end are FULL
+ * near-duplicates the weekly publisher kept producing (its topic rotation only ever hit
+ * two topics); they move to the one article kept per topic. Old slug → target slug, both
  * as stored (decoded).
  */
 export const MOVED_ARTICLES: Readonly<Record<string, string>> = {
@@ -89,6 +91,21 @@ export const MOVED_ARTICLES: Readonly<Record<string, string>> = {
     // Moodle for companies
     "منصة-moodle-للشركات-حلول-التعليم-الإلكتروني-للموظفين-2026":
         "moodle-for-corporate-training",
+    // Full near-duplicates from the weekly publisher (Oct–Dec 2026), merged 2026-12-12
+    // restaurant POS
+    "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليل-شامل":
+        "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليلك-الكامل",
+    "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليل-شامل-2":
+        "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليلك-الكامل",
+    "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليل-شامل-3":
+        "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليلك-الكامل",
+    // e-learning in Saudi Arabia
+    "التعليم-الإلكتروني-في-السعودية-2026-الفرص-والتحديات-الرقمية":
+        "التعليم-الإلكتروني-في-السعودية-2026-الفرص-والتحديات-وحلول-التطوير",
+    "التعليم-الإلكتروني-في-السعودية-2026-الفرص-والتحديات-وحلول-النجاح":
+        "التعليم-الإلكتروني-في-السعودية-2026-الفرص-والتحديات-وحلول-التطوير",
+    "التعليم-الإلكتروني-في-السعودية-الفرص-والتحديات-لعام-2026":
+        "التعليم-الإلكتروني-في-السعودية-2026-الفرص-والتحديات-وحلول-التطوير",
 };
 
 export const MOVED_ARTICLE_SLUGS: readonly string[] = Object.keys(MOVED_ARTICLES);

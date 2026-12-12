@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { isThinArticle, publishedWhere, slugSegment } from "@/lib/blog";
+import { movedArticleTarget } from "@/lib/blogRedirects";
 import prisma from "@/prisma/client";
 
 // Rebuilt hourly so new and newly-due scheduled articles get listed without a redeploy.
@@ -52,8 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             orderBy: { publishedAt: "desc" },
         });
 
-        // Intro-only articles are noindex — listing them would ask Google to crawl them.
-        articleEntries = articles.filter((a) => !isThinArticle(a)).flatMap((article) =>
+        // Intro-only articles are noindex and merged ones redirect — listing either would ask
+        // Google to crawl a page that isn't the final address.
+        articleEntries = articles.filter((a) => !isThinArticle(a) && !(a.slug && movedArticleTarget(a.slug))).flatMap((article) =>
             locales.map((locale) => ({
                 // SEO slug when available (else the MongoDB id), percent-encoded: Arabic slugs
                 // must be RFC 3986 in a sitemap.

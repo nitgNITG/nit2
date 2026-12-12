@@ -1,4 +1,5 @@
 import { isThinArticle, publishedWhere } from "@/lib/blog";
+import { movedArticleTarget } from "@/lib/blogRedirects";
 import prisma from "@/prisma/client";
 
 // /llms.txt — an llmstxt.org-style Markdown map of the site for AI assistants
@@ -39,7 +40,7 @@ async function latestArticles(base: string): Promise<string[]> {
             orderBy: { publishedAt: "desc" },
         });
         return articles
-            .filter((a) => !isThinArticle(a))
+            .filter((a) => !isThinArticle(a) && !(a.slug && movedArticleTarget(a.slug)))
             .slice(0, ARTICLE_LIMIT)
             .map((a) => `- [${label(a.titleEn ?? a.title)}](${base}/en/blog/${encodeURIComponent(a.slug ?? a.id)})`);
     } catch {

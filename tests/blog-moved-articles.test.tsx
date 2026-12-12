@@ -15,6 +15,7 @@ vi.mock("@/app/[locale]/components/Footer", () => ({ default: () => null }));
 
 import ArticlePage from "@/app/[locale]/blog/[articleId]/page";
 import Articles from "@/app/[locale]/blog/components/Articles";
+import sitemap from "@/app/sitemap";
 import { MOVED_ARTICLES, MOVED_ARTICLE_SLUGS, movedArticleTarget } from "@/lib/blogRedirects";
 
 // A real pair from the map: an intro-only POS duplicate and the full POS guide.
@@ -49,6 +50,13 @@ describe("merged intro-only articles", () => {
         await expect(ArticlePage({ params: { articleId: NEW, locale: "ar" } })).resolves.toBeTruthy();
     });
 
+    it("leave the sitemap, even when the merged article is a full one", async () => {
+        await mongo.article.create({ data: { slug: "أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليل-شامل-2", title: "نسخة مكررة", content: "م", img: "/uploads/articles/3.webp", publishedAt: new Date("2026-11-05T00:00:00Z"), Section: section } });
+        const urls = (await sitemap()).map((e) => decodeURIComponent(e.url));
+        expect(urls.some((u) => u.endsWith(`/blog/${NEW}`))).toBe(true);
+        expect(urls.some((u) => u.includes("دليل-شامل-2"))).toBe(false);
+    });
+
     it("are no longer listed on the blog page", async () => {
         const html = renderToStaticMarkup(await Articles({ page: 1 }));
         expect(html).toContain(`/ar/blog/${NEW}`);
@@ -57,8 +65,14 @@ describe("merged intro-only articles", () => {
 });
 
 describe("the redirect map", () => {
-    it("holds the 33 merged articles of the 2026-12-12 decision", () => {
-        expect(MOVED_ARTICLE_SLUGS).toHaveLength(33);
+    it("holds the 33 merged intro-only articles and the 6 publisher duplicates of 2026-12-12", () => {
+        expect(MOVED_ARTICLE_SLUGS).toHaveLength(39);
+    });
+
+    it("sends each weekly-publisher duplicate to the one article kept for its topic", () => {
+        expect(movedArticleTarget("أفضل-نظام-نقاط-بيع-pos-للمطاعم-في-مصر-2026-دليل-شامل-3")).toBe(NEW);
+        expect(movedArticleTarget("التعليم-الإلكتروني-في-السعودية-الفرص-والتحديات-لعام-2026"))
+            .toBe("التعليم-الإلكتروني-في-السعودية-2026-الفرص-والتحديات-وحلول-التطوير");
     });
 
     it("never points at another moved article (no chains or loops)", () => {
