@@ -6,6 +6,7 @@ import { authAdmin } from "@/lib/predict";
 import { parseShowcaseForm } from "@/lib/promo";
 import { promoCloudName } from "@/lib/promoCloudinary";
 import { PROJECTS_TAG } from "@/lib/projectShowcase";
+import { publicProjects } from "@/lib/publicReads";
 
 export async function POST(req: NextRequest) {
     console.log('[POST /api/project]');
@@ -59,46 +60,24 @@ export async function GET(req: NextRequest) {
         const { searchParams } = new URL(req.url);
         // type=all (or omitted) → no filter; otherwise filter where types array has the value
         const typeParam = searchParams.get('type');
-        const important = searchParams.get('important');
+        const important = !!searchParams.get('important');
         const lang = searchParams.get('lang');
-        const dashboard = searchParams.get('dashboard');
 
-        // promo is public: the Our Projects cards show the "Watch promo" badge from it.
-        const select: any = { img: true, id: true, types: true, promo: true };
-        if (dashboard === 'true') {
-            select.title = true;
-            select.description = true;
-            select.titleEn = true;
-            select.descriptionEn = true;
-            select.important = true;
-            select.links = true;
-            select.featuredOrder = true;
-            select.services = true;
-            select.categoryEn = true;
-            select.categoryAr = true;
-            select.features = true;
-            select.keyResults = true;
-        } else if (lang === 'en') {
-            select.titleEn = true;
-            select.descriptionEn = true;
-            select.links = true;
-            select.categoryEn = true;
-        } else {
-            select.title = true;
-            select.description = true;
-            select.links = true;
-            select.categoryAr = true;
+        // Public pages: cached 60 s (lib/publicReads); every project write clears it.
+        if (searchParams.get('dashboard') !== 'true') {
+            return NextResponse.json({ data: await publicProjects(typeParam, important, lang) }, { status: 200 });
         }
 
+        // The dashboard always reads fresh.
+        const select = {
+            img: true, id: true, types: true, promo: true,
+            title: true, description: true, titleEn: true, descriptionEn: true, important: true, links: true,
+            featuredOrder: true, services: true, categoryEn: true, categoryAr: true, features: true, keyResults: true,
+        };
         const where: any = {};
-        // Filter by type unless 'all' or omitted (home page marquee shows everything)
-        if (typeParam && typeParam !== 'all') {
-            where.types = { has: typeParam };
-        }
+        if (typeParam && typeParam !== 'all') where.types = { has: typeParam };
         if (important) where.important = true;
-
         const projects = await prisma.project.findMany({ where, select, orderBy: { order: 'asc' } });
-        console.log(`[GET /api/project] ✅ type=${typeParam ?? 'all'} lang=${lang} dashboard=${dashboard} → ${projects.length} results`);
         return NextResponse.json({ data: projects }, { status: 200 });
     } catch (error: any) {
         console.error('[GET /api/project] ❌', error.message);

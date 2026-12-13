@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/prisma/client";
 import { authAdmin } from "@/lib/predict";
+import { revalidateTag } from "next/cache";
+import { PLANS_TAG } from "@/lib/publicReads";
 
 export async function PUT(req: NextRequest, { params }: { params: { planId: string } }) {
     try {
@@ -22,6 +24,7 @@ export async function PUT(req: NextRequest, { params }: { params: { planId: stri
                 ...(order !== undefined && { order: Number(order) }),
             },
         });
+        revalidateTag(PLANS_TAG);
         return NextResponse.json({ plan, message: "Updated" }, { status: 200 });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
@@ -32,6 +35,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { planId: s
     try {
         if (!(await authAdmin(req))) return NextResponse.json({ message: "Not allowed" }, { status: 401 });
         await prisma.servicePlan.delete({ where: { id: params.planId } });
+        revalidateTag(PLANS_TAG);
         return NextResponse.json({ message: "Deleted" }, { status: 200 });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });

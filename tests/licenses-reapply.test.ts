@@ -13,6 +13,7 @@ vi.mock("@/lib/prismaMysql", () => ({ default: db }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser }));
 vi.mock("@/lib/products/store", () => ({ pushStoreLicense }));
 vi.mock("@/lib/provisionAcademy", () => ({ triggerApplyIntegrations }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }));
 
 import { PUT } from "@/app/api/licenses/[key]/route";
 

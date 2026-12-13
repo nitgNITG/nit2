@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prismaMysql";
 import { getCurrentUser } from "@/lib/auth";
 import { parseLicense, KEY_RE } from "@/lib/licenseShape";
+import { revalidateTag } from "next/cache";
+import { allLicenses, LICENSES_TAG } from "@/lib/publicReads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,8 +13,7 @@ export async function GET(req: NextRequest) {
     try {
         // ?product=store|academy narrows the catalogue (pricing page per product); default = all.
         const product = new URL(req.url).searchParams.get("product");
-        const where = product === "store" || product === "academy" ? { product } : {};
-        const licenses = await prisma.license.findMany({ where, orderBy: [{ order: "asc" }, { price: "asc" }] });
+        const licenses = await allLicenses(product === "store" || product === "academy" ? product : null); // cached 60 s; every licence write clears it
         return NextResponse.json({ licenses });
     } catch (err) {
         console.error("[licenses] list failed", err);
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
         const data = parseLicense(body);
         if (!data.name) return NextResponse.json({ error: "name required" }, { status: 400 });
         const license = await prisma.license.create({ data: { key, ...data } });
+        revalidateTag(LICENSES_TAG);
         return NextResponse.json({ license, message: "License created" }, { status: 201 });
     } catch (err: any) {
         if (err?.code === "P2002") return NextResponse.json({ error: "a license with that key already exists" }, { status: 409 });

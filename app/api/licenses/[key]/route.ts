@@ -5,6 +5,8 @@ import { parseLicense } from "@/lib/licenseShape";
 import { toLicenseDefinition, computeUpgradable } from "@/lib/licenseDefinition";
 import { triggerApplyIntegrations } from "@/lib/provisionAcademy";
 import { pushStoreLicense } from "@/lib/products/store";
+import { revalidateTag } from "next/cache";
+import { LICENSES_TAG } from "@/lib/publicReads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,6 +65,7 @@ export async function PUT(req: NextRequest, { params }: { params: { key: string 
         const data = parseLicense(await req.json());
         if (!data.name) return NextResponse.json({ error: "name required" }, { status: 400 });
         const license = await prisma.license.update({ where: { key: params.key }, data });
+        revalidateTag(LICENSES_TAG);
         // Push the new limits/features to every tenant already on this licence.
         let applied = 0;
         let noun = "academies";
@@ -97,6 +100,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: { key: str
             );
         }
         await prisma.license.delete({ where: { key: params.key } });
+        revalidateTag(LICENSES_TAG);
         return NextResponse.json({ ok: true });
     } catch (err: any) {
         if (err?.code === "P2025") return NextResponse.json({ error: "not found" }, { status: 404 });

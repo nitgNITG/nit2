@@ -2,6 +2,8 @@ import { uploadImage } from "@/utils/cloudinary";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/prisma/client'
 import { authAdmin } from "@/lib/predict";
+import { revalidateTag } from "next/cache";
+import { publicSponsors, SPONSORS_TAG } from "@/lib/publicReads";
 
 export async function POST(req: NextRequest) {
     try {
@@ -18,6 +20,7 @@ export async function POST(req: NextRequest) {
                 img: url,
             }
         })
+        revalidateTag(SPONSORS_TAG)
         return NextResponse.json({ sponser, message: "Successfully uploaded" }, { status: 201 })
     } catch (error: any) {
         return NextResponse.json({ error: error.message, message: "There is error in server!!" }, { status: 400 })
@@ -26,7 +29,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
     try {
-        const sponsers = await prisma.sponser.findMany();
+        const sponsers = await publicSponsors(); // cached 60 s; writes clear it
         return NextResponse.json({ sponsers, }, { status: 200 })
     } catch (error: any) {
         return NextResponse.json({ error: error.message, message: "There is error in server!!" }, { status: 400 })
