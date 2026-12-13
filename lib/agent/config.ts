@@ -4,6 +4,7 @@
 // version returns config_version_conflict (409) and keeps the newer data.
 import { z } from "zod";
 import mysql from "@/lib/prismaMysql";
+import { ttlCache } from "@/lib/ttlCache";
 import { MODEL_PROFILES } from "./llm/profiles";
 import { DEFAULT_SCRIPTS, ScriptsSchema } from "./qualification/scripts";
 import { DEFAULT_SCORING, ScoringSchema } from "./scoring/config";
@@ -188,14 +189,36 @@ function stripVersion(c: AgentConfig | Record<string, unknown>) {
     return rest;
 }
 
-export async function getAgentConfig(): Promise<AgentConfig> {
+async function readAgentConfig(): Promise<{ cfg: AgentConfig; ok: boolean }> {
     try {
         const row = await mysql.platformSetting.findUnique({ where: { key: CONFIG_KEY } });
-        return parseStoredConfig(row?.value);
+        return { cfg: parseStoredConfig(row?.value), ok: true };
     } catch (e) {
         console.error("[agent] could not read ai_agent_config", (e as Error).message);
-        return DEFAULT_CONFIG;
+        return { cfg: DEFAULT_CONFIG, ok: false };
     }
+}
+
+export async function getAgentConfig(): Promise<AgentConfig> {
+    return (await readAgentConfig()).cfg;
+}
+
+/** Up to 60 s old; a failed read is not kept. */
+const WIDGET_CONFIG_TTL_MS = 60_000;
+const widgetConfig = ttlCache(WIDGET_CONFIG_TTL_MS, readAgentConfig, (r) => r.ok);
+
+/**
+ * The config for the public widget (GET /api/agent/config, on every page view).
+ * Cached per process, so page views don't wait on MySQL. A save clears this
+ * process's copy at once; other processes pick it up within 60 s. The chat, budget
+ * and admin paths use getAgentConfig(), which always reads fresh.
+ */
+export async function getWidgetAgentConfig(): Promise<AgentConfig> {
+    return (await widgetConfig.get()).cfg;
+}
+
+export function clearWidgetAgentConfigCache(): void {
+    widgetConfig.clear();
 }
 
 export class ConfigVersionConflict extends Error {
@@ -222,6 +245,7 @@ export async function saveAgentConfig(input: z.infer<typeof ConfigSaveSchema>): 
         const res = await mysql.platformSetting.updateMany({ where: { key: CONFIG_KEY, value: row.value }, data: { value } });
         if (res.count !== 1) throw new ConfigVersionConflict();
     }
+    clearWidgetAgentConfigCache();
     return next;
 }
 

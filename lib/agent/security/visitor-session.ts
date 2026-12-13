@@ -66,13 +66,41 @@ export function sessionCookieHeader(signed: string): string {
     return `${SESSION_COOKIE}=${encodeURIComponent(signed)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE_S}${secure}`;
 }
 
+// lastSeenAt keeps a session alive (30-day TTL), so hour precision is enough: write it
+// at most once an hour per session, and remember recent writes in this process so a
+// returning visitor's page views don't each cost a database write.
+const TOUCH_EVERY_MS = 60 * 60_000;
+const MAX_TOUCHED = 10_000;
+const touched = new Map<string, number>();
+
+/** Moves the session's lastSeenAt to now if it is more than an hour old. Never throws. */
+export async function touchSession(id: string, now = Date.now()): Promise<void> {
+    const last = touched.get(id);
+    if (last !== undefined && now - last < TOUCH_EVERY_MS) return;
+    if (touched.size >= MAX_TOUCHED) touched.clear();
+    touched.set(id, now);
+    await prisma.agentSession
+        .updateMany({ where: { id, lastSeenAt: { lt: new Date(now - TOUCH_EVERY_MS) } }, data: { lastSeenAt: new Date(now) } })
+        .catch(() => undefined);
+}
+
+/** For tests: forget which sessions this process touched. */
+export function resetTouchedSessions(): void {
+    touched.clear();
+}
+
+/** The session id in a correctly signed cookie, without a database read (it may have expired). */
+export function signedSessionId(req: Request): string | null {
+    return verifySessionCookie(readCookie(req, SESSION_COOKIE));
+}
+
 /** The verified session id from the request cookie, if the session still exists. */
 export async function currentSessionId(req: Request): Promise<string | null> {
-    const id = verifySessionCookie(readCookie(req, SESSION_COOKIE));
+    const id = signedSessionId(req);
     if (!id) return null;
     const row = await prisma.agentSession.findUnique({ where: { id } });
     if (!row) return null;
-    await prisma.agentSession.update({ where: { id }, data: { lastSeenAt: new Date() } }).catch(() => undefined);
+    await touchSession(id);
     return id;
 }
 
