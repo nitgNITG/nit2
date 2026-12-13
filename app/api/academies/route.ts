@@ -433,12 +433,21 @@ export async function POST(req: NextRequest) {
 }
 
 // GET /api/academies[?status=branch_created]  — list control-plane records.
-// Used by the fleet dashboard and by the server polling worker (pending deploys).
+// Signed in only (docs/mobile-api.md): an admin gets every tenant (fleet dashboard),
+// a client only their own, minus any being torn down (same as the account page).
+// The encrypted owner / NIT-admin passwords never leave the server here — admins
+// read them through /api/academies/[slug]/credentials.
 export async function GET(req: NextRequest) {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    const isAdmin = user.role === "admin";
     try {
         const status = new URL(req.url).searchParams.get("status") || undefined;
         const academies = await prisma.tenant.findMany({
-            where: status ? { status } : undefined,
+            where: {
+                ...(status ? { status } : {}),
+                ...(isAdmin ? {} : { ownerId: user.id, NOT: { status: "deleting" } }),
+            },
             orderBy: { createdAt: "desc" },
         });
         // Attach owner name/email — ownerId is a plain-string join, not a relation.
@@ -452,10 +461,11 @@ export async function GET(req: NextRequest) {
               })
             : [];
         const ownerById = new Map(owners.map((u) => [u.id, u]));
-        const withOwners = academies.map((a) => ({
+        const withOwners = academies.map(({ adminPasswordEnc, nitAdminPasswordEnc, ...a }) => ({
             ...a,
             owner: a.ownerId ? ownerById.get(a.ownerId) ?? null : null,
         }));
+        if (!isAdmin) return NextResponse.json({ academies: withOwners });
         // Is the shared Google OAuth client configured? True only when BOTH the
         // client id and secret are set in platform settings. The secret value is
         // never sent to the client — only this boolean — so the dashboard can tell
