@@ -19,3 +19,14 @@ describe("eCommerce service page: Tabby and Tamara", () => {
         expect(src).toContain("التقسيط عبر تابي وتمارا");
     });
 });
+
+// Decision 2026-12-14 (WhatsApp article review note): N.I.T builds WhatsApp
+// Business integration into the store's order system, so the page lists it.
+describe("eCommerce service page: WhatsApp Business", () => {
+    it("has a WhatsApp Business feature card in both languages, after payments", () => {
+        const src = readFileSync("app/[locale]/our-services/ecommerce-app/components/EcommerceFeatures.tsx", "utf8");
+        expect(src).toContain("title: 'WhatsApp Business Integration'");
+        expect(src).toContain("titleAr: 'ربط واتساب للأعمال'");
+        expect(src.indexOf("WhatsApp Business Integration")).toBeGreaterThan(src.indexOf("Payment Gateway Integration"));
+    });
+});

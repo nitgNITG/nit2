@@ -28,6 +28,13 @@ const features = [
         descAr: 'تكامل كامل مع فوري، PayMob، Stripe، PayPal، التقسيط عبر تابي وتمارا، الدفع عند الاستلام وكل وسائل الدفع.',
     },
     {
+        id: 6,
+        title: 'WhatsApp Business Integration',
+        titleAr: 'ربط واتساب للأعمال',
+        desc: 'Order confirmations, shipping updates and COD confirmation sent from your order system, plus a shared inbox for customer support.',
+        descAr: 'تأكيد الطلب وتحديثات الشحن وتأكيد الدفع عند الاستلام من نظام الطلبات مباشرة، وصندوق محادثات مشترك لخدمة العملاء.',
+    },
+    {
         id: 4,
         title: 'Selling Points & POS Systems',
         titleAr: 'نقاط البيع وأنظمة POS',
