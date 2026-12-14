@@ -40,6 +40,47 @@ panel. A site that also has Isharat stands ours beside it:
 
 `data-offset="96"` is where it waits until Isharat (if it loads late) appears.
 
+### Licence: the widget runs only on sites we add (v1.2.0)
+
+The widget is a service. It starts only on a site listed in the dashboard
+(**Dashboard → System → Accessibility Widget**, `/dashboard/widgets`), between that
+site's start and end dates, and only while the row is switched on. The customer's
+page keeps the same one `<script>` line; everything else lives in the database
+(`WidgetSite`, MySQL) and changes without a deploy or any change at the customer.
+Design and hand-over: `docs/A11Y_WIDGET_SAAS.md`.
+
+- **How a site is recognised.** By the host of the request's `Origin` (the browser sets
+  it; the page cannot change it), never by a key in the tag. `example.com` covers
+  `example.com` and `www.example.com`; `*.example.com` covers any subdomain (not the
+  bare domain); `localhost` works only when it has its own row. Ports and schemes are
+  ignored. A look-alike (`evil-example.com`) does not match.
+- **The check.** The widget calls `GET /api/widgets/a11y/license` on the server it was
+  loaded from (so a copy loaded from dev asks dev). `200 {ok, until, options}` lets it
+  run; `403 {ok:false, reason}` (`unknown_site` / `disabled` / `not_started` /
+  `expired`) takes it off the page completely, as if it had never loaded. The answer is
+  never cacheable (`private, no-store`).
+- **No flash.** The answer is kept in `localStorage` (`nit_a11y_lic_v1`). Up to an hour
+  old, the widget starts at once with the visitor's saved choices and confirms in the
+  background; a refusal then removes it. With no usable stored answer it asks first and
+  shows nothing until the server says yes. So a switched-off or expired site loses the
+  widget on a visitor's first load after their stored answer is an hour old, at most.
+- **If our server is down** (network error, 5xx, anything but a clear yes or no), a
+  stored approval keeps working for up to 24 hours, never past its end date; with none
+  stored the widget does not show.
+- **Defaults per site.** The row's `options` (`color`, `side`, `lang`, `credit`,
+  `gradient`, `bottom`, `offset`, `beside`, `gap`) are defaults for the tag's `data-*`
+  attributes; the tag wins when it sets the same one.
+- **`A11Y_LICENSE_ENFORCE`** (server env). `1` or unset: the rules above. `0`: the
+  endpoint says yes to every site and logs the ones it would have refused
+  (`[a11y-license] would refuse (…)`), so a first week on production shows who already
+  uses the widget before anything is locked. Dev runs with `1`.
+- **This site too.** nitg-eg.com loads the widget in `app/[locale]/layout.tsx`, so it
+  needs rows like any other site: `nitg-eg.com`, `dev.nitg-eg.com`, and `localhost` for
+  local work.
+- Only `ok`, `until` and `options` leave the server: never the client name or notes. The
+  script file itself is public; the check controls use from our server and the term, it
+  does not protect the code.
+
 Any element with `data-nit-a11y-open` opens the panel, e.g. a footer link
 «أدوات الإتاحة». JavaScript API: `NitA11y.open() / open("structure") / close() / reset()
 / set(key, level) / color("textColor"|"headColor"|"bgColor", "#rrggbb" or "") /

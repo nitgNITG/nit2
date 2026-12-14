@@ -20,6 +20,14 @@
  *   data-gap="12"                     space between the two, px
  * Any element with [data-nit-a11y-open] opens the panel (e.g. a footer link).
  *
+ * Licence: the widget only runs on sites we have added in the dashboard, between their
+ * start and end dates. It asks GET /api/widgets/a11y/license on the server it was
+ * loaded from (the site is recognised by the page's Origin, nothing is put in the tag)
+ * and keeps the answer in localStorage ("nit_a11y_lic_v1"): up to an hour it is used
+ * without waiting; if our server cannot be reached, a stored approval is used for up
+ * to 24 hours, never past its end date. A refusal removes the widget completely.
+ *
+ *
  * How it works: every choice is a token in <html data-nit-a11y="…">, styled by
  * one injected stylesheet; filters, colours and the text-size factor are CSS
  * variables. Choices are kept in localStorage ("nit_a11y_v1") for that site. The
@@ -30,8 +38,9 @@
 (function (window, document) {
     "use strict";
     if (window.NitA11y && window.NitA11y.version) return; // loaded twice
+    if (window.__nitA11yBoot) return; // loaded twice, first copy still waiting for its licence
 
-    var VERSION = "1.1.1";
+    var VERSION = "1.2.0";
     var KEY = "nit_a11y_v1";
     var ATTR = "data-nit-a11y";
     var root = document.documentElement;
@@ -52,9 +61,13 @@
         var s = document.querySelectorAll('script[src*="a11y"]');
         return s.length ? s[s.length - 1] : null;
     })();
+    // Settings the site's licence row carries (data-* names, see license()). The tag's own
+    // data-* attribute always wins, so a site can still override what we set from the dashboard.
+    var serverOpts = {};
     function opt(name, dflt) {
         var v = script && script.getAttribute("data-" + name);
-        return v == null || v === "" ? dflt : v;
+        if (v == null || v === "") v = serverOpts[name];
+        return v == null || v === "" ? dflt : String(v);
     }
     // data-color / data-gradient → accent (--c), button background (--g) and panel
     // header (--gh). Only plain colour values are accepted; anything else falls back.
@@ -1537,21 +1550,28 @@
         vk.target = null;
         isOpen = false;
         delete window.NitA11y;
+        window.__nitA11yBoot = false;
     }
 
     // -------------------------------------------------------------------- run
     // The button goes up as soon as the HTML is parsed, not at window "load": one
     // slow image or third-party script would otherwise keep it off the page. It is
     // appended at the end of <body>, which React's hydration leaves alone.
-    apply();
-    if (document.readyState === "loading") {
-        on(document, "DOMContentLoaded", function () { apply(); mount(); });
-    } else mount();
-    if (document.readyState !== "complete") {
-        on(window, "load", function () { if (state.fontSize) apply(); }); // re-measure with all CSS in
+    function start() {
+        if (started) return;
+        started = true;
+        apply();
+        if (document.readyState === "loading") {
+            on(document, "DOMContentLoaded", function () { apply(); mount(); });
+        } else mount();
+        if (document.readyState !== "complete") {
+            on(window, "load", function () { if (state.fontSize) apply(); }); // re-measure with all CSS in
+        }
+        window.NitA11y = api;
     }
+    var started = false;
 
-    window.NitA11y = {
+    var api = {
         version: VERSION,
         open: function (view) { open(view === "structure" ? view : undefined); },
         close: function () { close(false); },
@@ -1562,4 +1582,79 @@
         destroy: destroy,
         getState: function () { return JSON.parse(JSON.stringify(state)); }
     };
+
+    // ---------------------------------------------------------------- licence
+    // Where we may run is decided on our server (docs/A11Y_WIDGET_SAAS.md). The answer is
+    // kept in localStorage as {ok, until, checkedAt, options}.
+    var LIC_KEY = "nit_a11y_lic_v1";
+    var FRESH_MS = 60 * 60 * 1000;       // a stored approval is used without asking first
+    var GRACE_MS = 24 * 60 * 60 * 1000;  // ...and when our server cannot be reached
+    var API = (function () {
+        try { return script && script.src ? new URL(script.src, document.baseURI).origin + "/api/widgets/a11y/license" : ""; }
+        catch (e) { return ""; }
+    })();
+
+    function readLicense() {
+        try {
+            var v = JSON.parse(window.localStorage.getItem(LIC_KEY) || "null");
+            if (!v || v.ok !== true || typeof v.checkedAt !== "number") return null;
+            if (v.until != null && !(Date.parse(v.until) > Date.now())) return null; // its term is over
+            return v;
+        } catch (e) { return null; }
+    }
+    function storeLicense(v) {
+        try {
+            if (v) window.localStorage.setItem(LIC_KEY, JSON.stringify(v));
+            else window.localStorage.removeItem(LIC_KEY);
+        } catch (e) { /* private mode: the answer lasts for this page */ }
+    }
+    function cleanOptions(o) {
+        var out = {};
+        if (o && typeof o === "object") {
+            Object.keys(o).forEach(function (k) { if (typeof o[k] === "string") out[k] = o[k]; });
+        }
+        return out;
+    }
+
+    /** Ask the server. Calls back with "ok" (+ the record), "no" (refused) or "down" (no usable answer). */
+    function ask(done) {
+        if (!API || !window.fetch) return done("down");
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+        window.fetch(API, { method: "GET", mode: "cors", credentials: "omit", cache: "no-store", signal: ctl ? ctl.signal : undefined })
+            .then(function (res) {
+                return res.json().then(function (body) { return { status: res.status, body: body }; });
+            })
+            .then(function (r) {
+                clearTimeout(timer);
+                if (r.status === 200 && r.body && r.body.ok === true) {
+                    done("ok", { ok: true, until: typeof r.body.until === "string" ? r.body.until : null,
+                        checkedAt: Date.now(), options: cleanOptions(r.body.options) });
+                } else if (r.status === 403 && r.body && r.body.ok === false) done("no");
+                else done("down");
+            })
+            .catch(function () { clearTimeout(timer); done("down"); });
+    }
+
+    function boot() {
+        var saved = readLicense();
+        if (saved && Date.now() - saved.checkedAt < FRESH_MS) {
+            // Approved a moment ago: run at once (no flash of the plain page), confirm in the background.
+            serverOpts = cleanOptions(saved.options);
+            start();
+            ask(function (kind, rec) {
+                if (kind === "ok") storeLicense(rec);
+                else if (kind === "no") { storeLicense(null); destroy(); }
+            });
+            return;
+        }
+        ask(function (kind, rec) {
+            if (kind === "ok") { storeLicense(rec); serverOpts = rec.options; start(); }
+            else if (kind === "no") { storeLicense(null); window.__nitA11yBoot = false; }
+            else if (saved && Date.now() - saved.checkedAt < GRACE_MS) { serverOpts = cleanOptions(saved.options); start(); }
+            else window.__nitA11yBoot = false;
+        });
+    }
+    window.__nitA11yBoot = true;
+    boot();
 })(window, document);

@@ -323,3 +323,24 @@ model Settlement {
   @@index([tenantSlug])
   @@index([createdAt])
 }
+
+// A site allowed to run one of our embeddable widgets (the accessibility widget
+// first), and for how long. Looked up by the host of the request's Origin header
+// (GET /api/widgets/a11y/license); managed from the admin dashboard.
+model WidgetSite {
+  id         String    @id @default(uuid())
+  widget     String    @default("a11y") // a11y — other widgets later
+  name       String // client / site name, shown in the dashboard only
+  domains    Json // ["example.com", "*.example.com"]
+  startsAt   DateTime // UTC; entered in Cairo time in the dashboard
+  endsAt     DateTime? // null = open-ended
+  active     Boolean   @default(true) // manual on/off, whatever the dates say
+  options    Json? // default data-* values: {"color":"#1F7361","side":"start"}
+  tenantSlug String? // when the site is one of our tenants
+  notes      String?   @db.Text
+  lastSeenAt DateTime? // last licence check, written at most once an hour
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([widget, active])
+}
