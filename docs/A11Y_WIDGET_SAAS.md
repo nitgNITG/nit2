@@ -24,8 +24,10 @@
 | الريبوهات | `nitgNITG/nit2` (dev) و`nitgNITG/nit` (production)، نفس الملفات في الاتنين |
 
 - **nitg-eg.com نفسه لا يشغّل الويدجيت**: الموقع عليه إشارات فقط (قرار 2026-12-06). هو يقدّم الملف بس.
-- **أول عميل هو أكاديمية لندن** (`NITGg/lae_web`، branch `feat/nit-a11y-widget`): إعداد في قالب
-  `theme_nit` يحمّل الويدجيت من nitg-eg.com. لم يُدمج في `develop` بعد.
+- **أول عميل هو موقع ألعابي** (اللي إنت شغال عليه): هنجرّب عليه الخدمة من الأول للآخر. يتضاف له سطر
+  الويدجيت، ودومينه يتضاف كصف في الداشبورد الجديدة.
+- أكاديمية لندن هتيجي بعده: عندها branch جاهز (`NITGg/lae_web`، `feat/nit-a11y-widget`) فيه إعداد في قالب
+  `theme_nit` يحمّل الويدجيت من nitg-eg.com، ولم يُدمج في `develop` بعد.
 - رابط التضمين لازم يكون بالـ **`www.`**. الدومين من غير `www` بيعمل redirect، وطلب الخط بعد الـ redirect
   يفقد هيدر CORS فلا يتحمّل خط الـ dyslexia.
 
@@ -90,7 +92,7 @@ npm run dev                                               # http://localhost:300
 موقع العميل                        nitg-eg.com (nit2)
 <script src=".../widgets/a11y.js">
    │  ① يحمّل الملف (static، زي دلوقتي)
-   │  ② GET /api/widgets/a11y/license   ← Origin: https://www.laeuk.com
+   │  ② GET /api/widgets/a11y/license   ← Origin: https://www.example.com
    │                                     يدوّر على الدومين في WidgetSite (MySQL)
    │  ③ { ok: true, until, options }     ويتأكد إن النهارده بين startsAt و endsAt
    ▼
@@ -99,7 +101,7 @@ npm run dev                                               # http://localhost:300
 
 **التعرّف على الموقع بالدومين (هيدر `Origin`)، مش بمفتاح في الـ tag.** أي مفتاح في الصفحة بيبقى مكشوف
 فمش بيضيف أمان. الـ `Origin` المتصفح هو اللي بيحطه ومحدش يقدر يغيّره من صفحته. وكمان كده **مش محتاجين
-نغيّر حاجة عند العملاء**: أكاديمية لندن تفضل بنفس السطر، والتفعيل والإيقاف كله من داشبوردنا.
+نغيّر حاجة عند العملاء** غير سطر الـ script نفسه، والتفعيل والإيقاف والمدة كلها من داشبوردنا.
 
 ### 5.2 قاعدة البيانات (MySQL — `prisma/mysql/schema.prisma`)
 
@@ -110,7 +112,7 @@ model WidgetSite {
   id         String    @id @default(uuid())
   widget     String    @default("a11y")   // a11y — later other widgets
   name       String                       // client / site name shown in the dashboard
-  domains    Json                         // ["laeuk.com", "*.laeuk.com"]
+  domains    Json                         // ["example.com", "*.example.com"]
   startsAt   DateTime                     // UTC; entered in Cairo time in the dashboard
   endsAt     DateTime?                    // null = open-ended
   active     Boolean   @default(true)     // manual on/off, whatever the dates say
@@ -219,7 +221,7 @@ Cloudflare لا يحترم `Vary: Origin` في الخطة العادية.
   - `active: false` → `disabled`.
   - دومين مش موجود → `unknown_site`.
   - `www.` وwildcard بيتطابقوا صح.
-  - `evil-laeuk.com` **ما يتطابقش** مع `laeuk.com`.
+  - `evil-example.com` **ما يتطابقش** مع `example.com`.
   - الهيدرز: `no-store`، و`Allow-Origin` = الـ Origin.
   - `A11Y_LICENSE_ENFORCE=0` يرد ok للمجهول.
 - **sites API:** غير الأدمن ياخد 401 في كل method، والمدخلات الغلط تترفض.
@@ -243,10 +245,10 @@ Cloudflare لا يحترم `Vary: Origin` في الخطة العادية.
 2. **ضيف صفوف للمواقع الحالية** من الداشبورد على dev، وجرّب بـ `A11Y_LICENSE_ENFORCE=0` الأول:
    - `dev.nitg-eg.com`
    - `localhost`
-   - `laeuk.com` (أكاديمية لندن)
+   - دومين موقع ألعابي (أول عميل)
 3. **انقل نفس التعديل لـ `nitgNITG/nit`** (commit توأم)، وانشر على www مع `mysql:deploy`.
    - اتأكد الأول إن production بيستخدم أي قاعدة MySQL، وإن الـ migration هتنزل عليها هي.
-4. **ضيف صفوف production**، وبعد أسبوع من لوج الدومينات المجهولة حوّل `A11Y_LICENSE_ENFORCE=1`.
+4. **ضيف صفوف production** (ألعابي أولاً، وبعده `laeuk.com` لما branch أكاديمية لندن يتدمج)، وبعد أسبوع من لوج الدومينات المجهولة حوّل `A11Y_LICENSE_ENFORCE=1`.
 
 ## 8. معايير القبول
 
@@ -255,7 +257,7 @@ Cloudflare لا يحترم `Vary: Origin` في الخطة العادية.
 - [ ] بعد `endsAt` بدقائق (أو لما نقفله) → يختفي في أول تحميل بعد ما تعدّي ساعة الكاش المحلي، أو فوراً
       لو مفيش كاش.
 - [ ] سيرفرنا واقع → العميل اللي كان شغال يفضل شغال لحد 24 ساعة، ولو `until` عدّى ما يظهرش.
-- [ ] أكاديمية لندن تشتغل من غير أي تعديل في موقعها، بمجرد صف في الداشبورد.
+- [ ] موقع ألعابي يشتغل بسطر الـ script وصف في الداشبورد، ويختفي لما مدته تخلص أو الصف يتقفل.
 - [ ] الداشبورد للأدمن بس، والتواريخ بتوقيت القاهرة.
 - [ ] الاختبارات والـ typecheck والـ lint نضاف، والتوثيق متحدّث.
 
