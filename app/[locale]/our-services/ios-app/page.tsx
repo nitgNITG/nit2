@@ -4,6 +4,7 @@ import FAQSection from '../../components/FAQSection'
 import BreadcrumbsJsonLd from '../../components/BreadcrumbsJsonLd'
 import IosHeader from './components/IosHeader'
 import IosFeatures from './components/IosFeatures'
+import RelatedGuides from '../../components/RelatedGuides'
 import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import IosMarkets from './components/IosMarkets'
@@ -30,6 +31,7 @@ export default function IosPage({ params: { locale } }: { params: { locale: stri
             <ScrollReveal><ServiceOfferings service="ios" /></ScrollReveal>
             <ProjectShowcaseSection service='ios-app' />
             <ScrollReveal><IosProcess /></ScrollReveal>
+            <ScrollReveal><RelatedGuides service="mobile" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="ios" /></ScrollReveal>
             <ScrollReveal><Contact key='ios-contact' /></ScrollReveal>
             <Footer />

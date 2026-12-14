@@ -11,7 +11,14 @@ const intl = createMiddleware({
     // Where "/" sends a visitor: the language they last picked (NEXT_LOCALE cookie,
     // refreshed on every /ar|/en page they open), else their browser language, else
     // Arabic. A URL that already has /ar or /en is never redirected.
-    localeDetection: true
+    localeDetection: true,
+
+    // hreflang comes from each page's metadata (localeAlternates). The middleware's own
+    // Link header also went out on the 308 from an old /blog/<id> address, naming that id
+    // URL as the en/ar alternate: Search Console then picked the id URL as the canonical of
+    // the article that replaced it ("duplicate, Google chose a different canonical", 3 pages,
+    // 2026-12-14).
+    alternateLinks: false
 });
 
 // The dashboard layout needs the requested path server-side to decide which pages

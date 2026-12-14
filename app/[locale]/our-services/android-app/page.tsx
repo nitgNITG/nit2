@@ -4,6 +4,7 @@ import FAQSection from '../../components/FAQSection'
 import BreadcrumbsJsonLd from '../../components/BreadcrumbsJsonLd'
 import AndroidHeader from './components/AndroidHeader'
 import AndroidFeatures from './components/AndroidFeatures'
+import RelatedGuides from '../../components/RelatedGuides'
 import ServiceOfferings from '../../components/ServiceOfferings'
 import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSection'
 import AndroidMarkets from './components/AndroidMarkets'
@@ -30,6 +31,7 @@ export default function AndroidPage({ params: { locale } }: { params: { locale: 
             <ScrollReveal><ServiceOfferings service="android" /></ScrollReveal>
             <ProjectShowcaseSection service='android-app' />
             <ScrollReveal><AndroidProcess /></ScrollReveal>
+            <ScrollReveal><RelatedGuides service="mobile" locale={locale} /></ScrollReveal>
             <ScrollReveal><FAQSection page="android" /></ScrollReveal>
             <ScrollReveal><Contact key='android-contact' /></ScrollReveal>
             <Footer />

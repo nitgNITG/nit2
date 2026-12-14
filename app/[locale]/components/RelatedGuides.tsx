@@ -10,12 +10,22 @@ export const RELATED_GUIDES = {
         { slug: "bilingual-arabic-english-moodle-lms", ar: "منصة Moodle ثنائية اللغة عربي إنجليزي: RTL والخطوط والمحتوى", en: "Bilingual Arabic English LMS on Moodle: RTL and Pitfalls" },
         { slug: "تكلفة-تطوير-منصة-moodle-في-مصر-والخليج-دليل-شامل-2024", ar: "تكلفة تطوير منصة Moodle في مصر والخليج: دليل شامل 2026", en: "Cost of Moodle LMS Development in Egypt & the Gulf: A Complete 2026 Guide" },
         { slug: "moodle-for-corporate-training", ar: "Moodle لتدريب الموظفين: المميزات والفوائد ودليل التنفيذ للشركات", en: "Moodle for Corporate Training: Benefits, Features and Implementation Guide" },
+        // Google had found these three but not yet indexed them (Search Console, 2026-12-14): no page linked to them.
+        { slug: "استضافة-moodle-وتحديثاته-كيف-تختار-الإصدار-وتخطط-للأداء", ar: "استضافة Moodle وتحديثاته: كيف تختار الإصدار وتخطط للأداء", en: "Moodle hosting and updates: choosing a version and planning for performance" },
+        { slug: "تكلفة-تشغيل-منصة-تعليمية-بالبث-المباشر-السيرفرات-والفيديو-وأجور-المحاضرين", ar: "تكلفة تشغيل منصة تعليمية بالبث المباشر: السيرفرات والفيديو وأجور المحاضرين", en: "The Cost of Running a Live Online Teaching Platform: Servers, Video and Instructor Pay" },
+        { slug: "منصة-تدريب-مهني-أونلاين-في-مصر-المجالات-الأنسب-وكيف-تطلق-أكاديميتك", ar: "منصة تدريب مهني أونلاين في مصر: المجالات الأنسب وكيف تطلق أكاديميتك", en: "Launching an Online Vocational Training Platform in Egypt: Best Fields and Steps" },
     ],
     ecommerce: [
         { slug: "متجر-إلكتروني-مخصص-بدل-سلة-وزد", ar: "متجر إلكتروني مخصص بدل سلة وزد: متى تنتقل ومتى تبقى؟", en: "Salla vs Custom Ecommerce Store: When Should You Migrate?" },
         { slug: "outsource-ecommerce-development-egypt", ar: "الاستعانة بفريق مصري لتطوير متجرك الإلكتروني: دليل للخليج", en: "Outsource Ecommerce Development to Egypt: A GCC Guide" },
         { slug: "تكلفة-إنشاء-متجر-إلكتروني-في-مصر-والخليج-2025-الدليل-الشامل", ar: "تكلفة إنشاء متجر إلكتروني في مصر والخليج 2026 | الدليل الشامل", en: "eCommerce Store Cost in Egypt & Gulf 2026 | Complete Guide" },
         { slug: "أفضل-بوابات-الدفع-الإلكتروني-في-مصر-للمتاجر-الإلكترونية-2025", ar: "أفضل بوابات الدفع الإلكتروني في مصر للمتاجر الإلكترونية 2026", en: "Best Payment Gateways in Egypt for eCommerce Stores 2026" },
+        { slug: "الاشتراكات-والدفع-المتكرر-في-مصر-كيف-تبني-نموذج-اشتراك-شهري-لموقعك-أو-تطبيقك", ar: "الاشتراكات والدفع المتكرر في مصر: كيف تبني نموذج اشتراك شهري لموقعك أو تطبيقك؟", en: "Subscriptions and Recurring Payments in Egypt: Building a Monthly Subscription Model" },
+    ],
+    mobile: [
+        { slug: "تطبيق-قرآن-كريم-يعمل-بدون-إنترنت-المميزات-وما-الذي-يحدد-تكلفة-تطويره", ar: "تطبيق قرآن كريم يعمل بدون إنترنت: المميزات وما الذي يحدد تكلفة تطويره؟", en: "An Offline Quran App: Features and What Determines Development Cost" },
+        { slug: "كم-تكلفة-تطوير-تطبيق-flutter-في-مصر-والخليج", ar: "تكلفة تطوير تطبيق Flutter في مصر والخليج: ما الذي يحددها؟", en: "What Drives Flutter App Development Cost in Egypt & the Gulf" },
+        { slug: "ios-أم-android-أم-web-app-دليلك-لاختيار-المنصة-الصحيحة-لمشروعك", ar: "iOS أم Android أم Web App؟ دليلك لاختيار المنصة الصحيحة لمشروعك", en: "iOS vs Android vs Web App: Your Guide to Choosing the Right Platform" },
     ],
 } as const;
 

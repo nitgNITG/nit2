@@ -24,6 +24,16 @@ export function isLiveSite(): boolean {
     }
 }
 
+/** Keep what Bing answered, for the dashboard "Indexing" list. Best-effort, never throws. */
+async function logPing(urls: string[], status: number | null, ok: boolean, error?: string): Promise<void> {
+    try {
+        const { default: prisma } = await import("@/prisma/client");
+        await prisma.indexNowLog.create({ data: { urls: urls.length, sample: urls.slice(0, 5), status, ok, error: error ?? null } });
+    } catch {
+        // the log is a convenience; the ping already happened
+    }
+}
+
 export async function submitToIndexNow(urls: string[]): Promise<void> {
     if (!urls.length || !isLiveSite()) return;
     try {
@@ -39,7 +49,9 @@ export async function submitToIndexNow(urls: string[]): Promise<void> {
             signal: AbortSignal.timeout(5000),
         });
         if (!res.ok) console.error("[indexnow] ping rejected", res.status);
+        await logPing(urls, res.status, res.ok);
     } catch (e) {
         console.error("[indexnow] ping failed", e);
+        await logPing(urls, null, false, (e as Error)?.message);
     }
 }

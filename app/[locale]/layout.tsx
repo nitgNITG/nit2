@@ -9,6 +9,7 @@ import Script from "next/script";
 import SocialMedia from "./components/SocialMedia";
 import ChatWidgetLoader from "./components/ChatWidget/ChatWidgetLoader";
 import LeadClickTracker from "./components/LeadClickTracker";
+import PageViewTracker from "./components/PageViewTracker";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import IsharatWidget from "./components/IsharatWidget";
 import CookieConsent from "./components/CookieConsent";
@@ -105,6 +106,8 @@ export default async function LocaleLayout({
           <ChatWidgetLoader locale={locale} />
           {/* First-party WhatsApp / tel: click tracking (renders nothing). */}
           <LeadClickTracker />
+          {/* First-party anonymous page views for the dashboard Traffic page. */}
+          <PageViewTracker />
           {/* GA4 + Consent Mode v2; renders nothing without NEXT_PUBLIC_GA_MEASUREMENT_ID
               and nothing on the dashboard / account / payment pages. */}
           <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />

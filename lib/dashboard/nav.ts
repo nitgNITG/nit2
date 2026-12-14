@@ -16,13 +16,14 @@ export type NavGroup = (typeof NAV_GROUPS)[number]['key']
 export type NavIcon =
     | 'dashboard' | 'projects' | 'types' | 'sponsors' | 'contacts' | 'blog' | 'videos' | 'plans' | 'academies' | 'stores'
     | 'payments' | 'revenue' | 'licenses' | 'platform' | 'integrations' | 'health' | 'inbox' | 'priceRanges'
-    | 'tickets' | 'meetings' | 'usage' | 'analytics' | 'aiSettings' | 'staff' | 'followups' | 'virtualUi' | 'widgets'
+    | 'tickets' | 'meetings' | 'usage' | 'analytics' | 'aiSettings' | 'staff' | 'followups' | 'virtualUi' | 'widgets' | 'traffic'
 
 export type NavItem = { label: string; href: string; group: NavGroup; icon: NavIcon; badge?: 'contacts' | 'inbox' | 'drafts' }
 
 /** The admin-only pages. The AI-agent pages come from agentNav() (lib/agent/admin.ts). */
 export const ADMIN_NAV: NavItem[] = [
     { label: 'Dashboard', href: '/dashboard', group: 'overview', icon: 'dashboard' },
+    { label: 'Traffic & Search', href: '/dashboard/traffic', group: 'overview', icon: 'traffic' },
     { label: 'Contacts', href: '/dashboard/contacts', group: 'sales', icon: 'contacts', badge: 'contacts' },
     { label: 'Academies', href: '/dashboard/academies', group: 'customers', icon: 'academies' },
     { label: 'Stores', href: '/dashboard/stores', group: 'customers', icon: 'stores' },
@@ -44,7 +45,7 @@ export const ADMIN_NAV: NavItem[] = [
 
 /** Order inside a group (admin and AI-agent items interleave); unknown pages go last. */
 const ORDER = [
-    '/dashboard',
+    '/dashboard', '/dashboard/traffic',
     '/dashboard/conversations', '/dashboard/contacts', '/dashboard/follow-ups', '/dashboard/meetings', '/dashboard/price-ranges',
     '/dashboard/academies', '/dashboard/stores', '/dashboard/tickets',
     '/dashboard/plans', '/dashboard/licenses', '/dashboard/payments', '/dashboard/revenue',

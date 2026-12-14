@@ -181,6 +181,57 @@ model LeadEvent {
   @@index([createdAt])
 }
 
+// First-party page views (app/api/track/view, lib/pageViews.ts) for the dashboard
+// "Traffic & Search" page. Deliberately no personal data: no IP, no user agent, no
+// cookie. `sid` is a random id the browser keeps for one tab session only (it lets us
+// count visits); `country` is the two-letter code Cloudflare puts on the request.
+model PageView {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  page          String   // pathname, e.g. /ar/blog/moodle-vs-custom-lms
+  locale        String   // "ar" | "en"
+  entry         Boolean  // first page of a visit: only these carry the real referrer
+  sid           String?
+  sourceGroup   String   // search | social | ai | paid | referral | direct
+  source        String   // Google, Facebook, ChatGPT, …, Direct
+  referrerHost  String?
+  utmSource     String?
+  utmMedium     String?
+  utmCampaign   String?
+  country       String?  // ISO 3166-1 alpha-2, upper case
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// What Google's URL Inspection API last said about one sitemap URL (dashboard "Indexing").
+model IndexCheck {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  url             String    @unique
+  verdict         String?   // PASS | NEUTRAL | FAIL | VERDICT_UNSPECIFIED
+  coverageState   String?   // e.g. "Submitted and indexed", "Crawled - currently not indexed"
+  indexingState   String?
+  robotsTxtState  String?
+  pageFetchState  String?
+  googleCanonical String?
+  userCanonical   String?
+  lastCrawlTime   DateTime?
+  error           String?
+  checkedAt       DateTime  @default(now())
+}
+
+// One IndexNow ping (lib/indexNow.ts): when, how many URLs, what Bing answered.
+model IndexNowLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  urls      Int
+  sample    String[]
+  status    Int?
+  ok        Boolean
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model ServicePlan {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   service    String // "moodle" | "ecommerce" | "mobile"
