@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const CODE = readFileSync(path.resolve(__dirname, "../public/widgets/a11y.js"), "utf8");
 const KEY = "nit_a11y_v1";
+const LIC_KEY = "nit_a11y_lic_v1";
 
 type State = Record<string, number | boolean | string>;
 type Api = {
@@ -26,7 +27,17 @@ type Api = {
 type Win = Window & { NitA11y?: Api };
 const win = window as Win;
 
-function boot(opts: { lang?: string; dir?: string; attrs?: Record<string, string>; saved?: unknown } = {}): Api {
+// What our licence server answers (GET /api/widgets/a11y/license). The default is "yes", and
+// `boot` stores a fresh approval, so the widget starts at once as it does for a returning
+// visitor; the licence tests further down choose the answer and the stored record themselves.
+type Reply = { status: number; body: unknown } | "network";
+const reply = (r: Reply) => (r === "network" ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve({ status: r.status, json: async () => r.body }));
+const OK: Reply = { status: 200, body: { ok: true, until: null, options: {} } };
+const NO: Reply = { status: 403, body: { ok: false, reason: "expired" } };
+const stubServer = (r: Reply = OK) => vi.stubGlobal("fetch", vi.fn(() => reply(r)));
+const fresh = (extra: Record<string, unknown> = {}) => ({ ok: true, until: null, checkedAt: Date.now(), options: {}, ...extra });
+
+function boot(opts: { lang?: string; dir?: string; attrs?: Record<string, string>; saved?: unknown; license?: unknown; server?: Reply } = {}): Api {
     win.NitA11y?.destroy();
     document.head.innerHTML = "";
     document.body.innerHTML = "";
@@ -36,6 +47,9 @@ function boot(opts: { lang?: string; dir?: string; attrs?: Record<string, string
     if (opts.saved !== undefined) {
         localStorage.setItem(KEY, typeof opts.saved === "string" ? opts.saved : JSON.stringify(opts.saved));
     }
+    const license = opts.license === undefined ? fresh() : opts.license;
+    if (license !== null) localStorage.setItem(LIC_KEY, typeof license === "string" ? license : JSON.stringify(license));
+    stubServer(opts.server);
     const tag = document.createElement("script");
     tag.src = "https://nitg-eg.com/widgets/a11y.js";
     for (const [k, v] of Object.entries(opts.attrs ?? {})) tag.setAttribute(`data-${k}`, v);
@@ -57,6 +71,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 afterEach(() => {
     win.NitA11y?.destroy();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
 
 describe("saved choices", () => {
@@ -952,5 +967,170 @@ describe("on-screen keyboard placement", () => {
         q(".vkb").getBoundingClientRect = () => ({ top: 500, bottom: 760, left: 0, right: 800, width: 800, height: 260 }) as DOMRect;
         input.focus();
         expect(scroll).toHaveBeenCalledWith(0, 256); // 740 − 500 + 16
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Licence: the widget runs only where our server says so (docs/A11Y_WIDGET_SAAS.md).
+describe("licence", () => {
+    const host = () => document.getElementById("nit-a11y-host");
+    const stored = () => JSON.parse(localStorage.getItem(LIC_KEY) ?? "null");
+    const fetchMock = () => (globalThis.fetch as unknown as ReturnType<typeof vi.fn>);
+    const HOUR = 3_600_000;
+    const SAVED = { fontSize: 2, contrast: 1 };
+
+    it("shows nothing on a site we have not approved, and applies no saved choices", async () => {
+        boot({ license: null, server: NO, saved: SAVED });
+        await vi.waitFor(() => expect(fetchMock()).toHaveBeenCalled());
+        await tick();
+        expect(host()).toBeNull();
+        expect(win.NitA11y).toBeUndefined();
+        expect(tokens()).toEqual([]);
+        expect(document.getElementById("nit-a11y-css")).toBeNull();
+        expect(stored()).toBeNull();
+    });
+
+    it("waits for the server on a first visit, then shows and remembers the approval", async () => {
+        boot({ license: null, saved: SAVED });
+        expect(host()).toBeNull(); // not before the answer
+        await vi.waitFor(() => expect(host()).not.toBeNull());
+        expect(tokens()).toEqual(expect.arrayContaining(["fs", "contrast-1"]));
+        expect(stored()).toMatchObject({ ok: true, until: null });
+        expect(typeof stored().checkedAt).toBe("number");
+    });
+
+    it("asks the server it was loaded from, with no cookies", async () => {
+        boot({ license: null });
+        await vi.waitFor(() => expect(host()).not.toBeNull());
+        const [url, init] = fetchMock().mock.calls[0];
+        expect(url).toBe("https://nitg-eg.com/api/widgets/a11y/license");
+        expect(init).toMatchObject({ credentials: "omit", cache: "no-store" });
+    });
+
+    it("starts at once, with the saved choices, on an approval less than an hour old (no flash)", () => {
+        boot({ license: fresh({ checkedAt: Date.now() - 50 * 60_000 }), saved: SAVED });
+        expect(host()).not.toBeNull();
+        expect(tokens()).toEqual(expect.arrayContaining(["fs", "contrast-1"]));
+    });
+
+    it("still confirms with the server in the background, and renews the stored approval", async () => {
+        const old = Date.now() - 30 * 60_000;
+        boot({ license: fresh({ checkedAt: old }) });
+        await vi.waitFor(() => expect(stored().checkedAt).toBeGreaterThan(old));
+        expect(fetchMock()).toHaveBeenCalledTimes(1);
+    });
+
+    it("takes the widget off the page when the server refuses after it was shown", async () => {
+        boot({ saved: SAVED, server: NO });
+        expect(host()).not.toBeNull(); // shown at first, from the stored approval
+        await vi.waitFor(() => expect(host()).toBeNull());
+        expect(win.NitA11y).toBeUndefined();
+        expect(tokens()).toEqual([]);
+        expect(document.documentElement.hasAttribute("data-nit-a11y")).toBe(false);
+        expect(document.getElementById("nit-a11y-css")).toBeNull();
+        expect(document.getElementById("nit-a11y-vars")).toBeNull();
+        expect(stored()).toBeNull();
+        expect(saved()).toMatchObject(SAVED); // the visitor's own choices are kept, for if it comes back
+    });
+
+    it("asks first when the stored approval is over an hour old", async () => {
+        boot({ license: fresh({ checkedAt: Date.now() - 2 * HOUR }), server: NO });
+        await tick();
+        expect(host()).toBeNull();
+        await vi.waitFor(() => expect(fetchMock()).toHaveBeenCalled());
+        expect(stored()).toBeNull();
+    });
+
+    describe("when our server cannot be reached", () => {
+        it.each([
+            ["a network error", "network" as Reply],
+            ["a 503", { status: 503, body: { ok: false, reason: "error" } } as Reply],
+            ["a 500 page that is not JSON", { status: 500, body: "<html>" } as Reply],
+            ["an unexpected 200", { status: 200, body: { hello: "world" } } as Reply],
+        ])("keeps a customer who was approved 3 hours ago running (%s)", async (_n, server) => {
+            boot({ license: fresh({ checkedAt: Date.now() - 3 * HOUR }), server });
+            await vi.waitFor(() => expect(host()).not.toBeNull());
+        });
+
+        it("does not start for someone approved over 24 hours ago", async () => {
+            boot({ license: fresh({ checkedAt: Date.now() - 25 * HOUR }), server: "network" });
+            await vi.waitFor(() => expect(fetchMock()).toHaveBeenCalled());
+            await tick();
+            await tick();
+            expect(host()).toBeNull();
+        });
+
+        it("does not start past the approval's end date", async () => {
+            boot({ license: fresh({ checkedAt: Date.now() - 3 * HOUR, until: new Date(Date.now() - 1000).toISOString() }), server: "network" });
+            await vi.waitFor(() => expect(fetchMock()).toHaveBeenCalled());
+            await tick();
+            await tick();
+            expect(host()).toBeNull();
+        });
+
+        it("does not start with no approval stored at all", async () => {
+            boot({ license: null, server: "network" });
+            await vi.waitFor(() => expect(fetchMock()).toHaveBeenCalled());
+            await tick();
+            await tick();
+            expect(host()).toBeNull();
+        });
+
+        it("a refusal is not 'unreachable': a stored approval does not save the site", async () => {
+            boot({ license: fresh({ checkedAt: Date.now() - 3 * HOUR }), server: NO });
+            await tick();
+            await tick();
+            expect(host()).toBeNull();
+            expect(stored()).toBeNull();
+        });
+    });
+
+    it("an approval stored for a term that has ended is not used, even when fresh", async () => {
+        boot({ license: fresh({ until: new Date(Date.now() - 1000).toISOString() }), server: NO });
+        expect(host()).toBeNull();
+    });
+
+    it.each([
+        ["not JSON", "{nope"],
+        ["a refusal", { ok: false, checkedAt: Date.now() }],
+        ["no check time", { ok: true }],
+        ["null", "null"],
+    ])("an unusable stored record (%s) is not trusted: it waits for the server", async (_n, bad) => {
+        boot({ license: bad });
+        expect(host()).toBeNull(); // a trusted record would have started it already
+        await vi.waitFor(() => expect(host()).not.toBeNull()); // the server's yes does
+    });
+
+    describe("options from the server", () => {
+        const accent = () => document.getElementById("nit-a11y-host")!.style.getPropertyValue("--c");
+
+        it("are the defaults for the tag's data-* attributes", async () => {
+            boot({ license: null, server: { status: 200, body: { ok: true, until: null, options: { color: "#112233" } } } });
+            await vi.waitFor(() => expect(host()).not.toBeNull());
+            expect(accent()).toBe("#112233");
+        });
+
+        it("lose to the same attribute on the tag", async () => {
+            boot({ license: null, attrs: { color: "#445566" }, server: { status: 200, body: { ok: true, until: null, options: { color: "#112233" } } } });
+            await vi.waitFor(() => expect(host()).not.toBeNull());
+            expect(accent()).toBe("#445566");
+        });
+
+        it("are remembered for the next visit's instant start", async () => {
+            boot({ license: fresh({ options: { color: "#778899" } }) });
+            expect(accent()).toBe("#778899");
+        });
+
+        it("ignore values that are not text", async () => {
+            boot({ license: null, server: { status: 200, body: { ok: true, until: null, options: { color: 5, side: { a: 1 } } } } });
+            await vi.waitFor(() => expect(host()).not.toBeNull());
+            expect(stored().options).toEqual({});
+        });
+    });
+
+    it("keeps the end date it was given", async () => {
+        const until = new Date(Date.now() + 5 * 86_400_000).toISOString();
+        boot({ license: null, server: { status: 200, body: { ok: true, until, options: {} } } });
+        await vi.waitFor(() => expect(stored()?.until).toBe(until));
     });
 });

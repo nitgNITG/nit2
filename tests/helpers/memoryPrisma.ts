@@ -243,6 +243,7 @@ export function makeMysql() {
         tenant: makeModel({ unique: [["slug"]], defaults: { product: "academy", status: "live", tier: "demo" } }),
         subscription: makeModel({ unique: [["tenantSlug"]], defaults: { status: "active", autoRenew: true, currency: "EGP", attemptCount: 0 } }),
         payment: makeModel({ unique: [["orderId"]], defaults: { purpose: "new_academy", product: "academy", currency: "EGP", status: "pending", mode: "live" } }),
+        widgetSite: makeModel({ defaults: { widget: "a11y", active: true, endsAt: null, options: null, tenantSlug: null, notes: null, lastSeenAt: null } }),
     };
 }
 

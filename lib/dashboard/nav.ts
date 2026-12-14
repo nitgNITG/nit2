@@ -16,7 +16,7 @@ export type NavGroup = (typeof NAV_GROUPS)[number]['key']
 export type NavIcon =
     | 'dashboard' | 'projects' | 'types' | 'sponsors' | 'contacts' | 'blog' | 'videos' | 'plans' | 'academies' | 'stores'
     | 'payments' | 'revenue' | 'licenses' | 'platform' | 'integrations' | 'health' | 'inbox' | 'priceRanges'
-    | 'tickets' | 'meetings' | 'usage' | 'analytics' | 'aiSettings' | 'staff' | 'followups' | 'virtualUi'
+    | 'tickets' | 'meetings' | 'usage' | 'analytics' | 'aiSettings' | 'staff' | 'followups' | 'virtualUi' | 'widgets'
 
 export type NavItem = { label: string; href: string; group: NavGroup; icon: NavIcon; badge?: 'contacts' | 'inbox' | 'drafts' }
 
@@ -38,6 +38,7 @@ export const ADMIN_NAV: NavItem[] = [
     { label: 'Virtual UI/UX', href: '/dashboard/virtual-ui', group: 'content', icon: 'virtualUi' },
     { label: 'Platform Settings', href: '/dashboard/platform-settings', group: 'system', icon: 'platform' },
     { label: 'Integrations', href: '/dashboard/integrations', group: 'system', icon: 'integrations' },
+    { label: 'Accessibility Widget', href: '/dashboard/widgets', group: 'system', icon: 'widgets' },
     { label: 'Setup & Health', href: '/dashboard/setup', group: 'system', icon: 'health' },
 ]
 
@@ -49,7 +50,7 @@ const ORDER = [
     '/dashboard/plans', '/dashboard/licenses', '/dashboard/payments', '/dashboard/revenue',
     '/dashboard/projects', '/dashboard/types', '/dashboard/sponsers', '/dashboard/blog', '/dashboard/videos', '/dashboard/virtual-ui',
     '/dashboard/agent-usage', '/dashboard/agent-analytics', '/dashboard/agent-settings', '/dashboard/agent-staff',
-    '/dashboard/platform-settings', '/dashboard/integrations', '/dashboard/setup',
+    '/dashboard/platform-settings', '/dashboard/integrations', '/dashboard/widgets', '/dashboard/setup',
 ]
 const rank = (href: string) => { const i = ORDER.indexOf(href); return i === -1 ? ORDER.length : i }
 
