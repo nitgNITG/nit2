@@ -1,8 +1,8 @@
 // Server half of page-view tracking: validate what /api/track/view receives and turn it into a
 // PageView row. Browser half: lib/pageViewTracking.ts. Nothing personal is read or stored.
 import { classifySource, countryFromHeaders } from "@/lib/trafficSource";
+import { MAX_PAGE_PATH } from "@/lib/readablePath";
 
-const MAX_PAGE = 300;
 const SID = /^[a-z0-9]{8,32}$/;
 const HOST = /^[a-z0-9.-]{1,253}$/i;
 const opt = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -17,7 +17,7 @@ export type PageViewRow = {
 export function buildPageViewRow(raw: unknown, headers: { get(name: string): string | null }, ownHosts: string[] = ["nitg-eg.com"]): PageViewRow | null {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
     const r = raw as Record<string, unknown>;
-    if (typeof r.page !== "string" || !r.page.startsWith("/") || r.page.length > MAX_PAGE || /\s/.test(r.page)) return null;
+    if (typeof r.page !== "string" || !r.page.startsWith("/") || r.page.length > MAX_PAGE_PATH || /\s/.test(r.page)) return null;
     if (/^(\/(ar|en))?\/(dashboard|account|payment)(\/|$)/.test(r.page)) return null;
     if (r.locale !== "ar" && r.locale !== "en") return null;
     if (typeof r.entry !== "boolean") return null;

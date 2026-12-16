@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import { Bars, Card, Delta, Kpi, Table, countryName, flag } from './TrafficParts'
+import { readablePath } from '@/lib/readablePath'
 
 type Pair = { key: string; clicks: number; impressions: number; position: number; prevClicks: number; prevImpressions: number }
 type Search = {
@@ -49,7 +50,7 @@ export function SearchPanel({ days }: { days: number }) {
                     </Table></div>
                 <div><h4 className='text-sm font-semibold mb-2'>Top pages</h4>
                     <Table head={['Page', 'Clicks', 'Impr.', 'Pos.']}>
-                        {data.pages!.map((q) => <tr key={q.key}><td className='py-1.5 pr-3 max-w-[16rem] truncate' title={q.key}>{decodeURI(q.key.replace(/^https?:\/\/[^/]+/, '')) || '/'}</td><td className='text-right pr-3'>{q.clicks} <Delta cur={q.clicks} prev={q.prevClicks} /></td><td className='text-right pr-3'>{q.impressions}</td><td className='text-right'>{q.position}</td></tr>)}
+                        {data.pages!.map((q) => <tr key={q.key}><td className='py-1.5 pr-3 max-w-[16rem] truncate' title={q.key}>{readablePath(q.key.replace(/^https?:\/\/[^/]+/, '')) || '/'}</td><td className='text-right pr-3'>{q.clicks} <Delta cur={q.clicks} prev={q.prevClicks} /></td><td className='text-right pr-3'>{q.impressions}</td><td className='text-right'>{q.position}</td></tr>)}
                     </Table></div>
             </div>
             <div><h4 className='text-sm font-semibold mb-2'>Countries (clicks from Google)</h4>
@@ -100,7 +101,7 @@ export function IndexingPanel() {
                         <td className='py-2 pr-3 text-left'>
                             <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${STATE_STYLE[r.state]}`}>{r.coverage ?? (r.state === 'unchecked' ? 'Not checked' : '—')}</span>
                             <p className='text-xs text-gray-600 mt-1'>{r.error ? `Check failed: ${r.error}` : r.advice}</p>
-                            {r.googleCanonical && r.userCanonical && r.googleCanonical !== r.userCanonical && <p className='text-xs text-amber-700 mt-1 break-all'>Google picked: {decodeURI(r.googleCanonical)}</p>}
+                            {r.googleCanonical && r.userCanonical && r.googleCanonical !== r.userCanonical && <p className='text-xs text-amber-700 mt-1 break-all'>Google picked: {readablePath(r.googleCanonical)}</p>}
                         </td>
                         <td className='py-2 pr-3 text-right whitespace-nowrap'>{when(r.lastCrawlTime)}</td>
                         <td className='py-2 text-right whitespace-nowrap'>{when(r.checkedAt)}</td>

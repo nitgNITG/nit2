@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { summarizeChanges, type TrafficStats } from '@/lib/trafficStats'
+import { readablePath as pagePath } from '@/lib/readablePath'
 import { Bars, Card, DailyChart, Delta, GROUP_COLOR, GROUP_LABEL, Kpi, Table, countryName, flag } from '../components/TrafficParts'
 import { IndexingPanel, SearchPanel } from '../components/SearchPanels'
 
@@ -13,7 +14,6 @@ type Traffic = TrafficStats & {
 }
 const LEAD_LABEL: Record<string, string> = { whatsapp_click: 'WhatsApp clicks', phone_click: 'Phone clicks', contact_submit: 'Contact forms', quote_submit: 'Quote forms' }
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0)
-const pagePath = (p: string) => decodeURI(p)
 
 export default function TrafficPage() {
     const [days, setDays] = useState(28)

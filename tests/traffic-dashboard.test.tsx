@@ -56,6 +56,18 @@ describe("dashboard Traffic & Search page", () => {
         expect(screen.getByText("/ar/blog/مقال")).toBeTruthy(); // percent-encoded path shown decoded
     });
 
+    it("still opens when a stored address was cut in the middle of an Arabic letter", async () => {
+        const cut = "/ar/blog/%D9%85%D9%82%D8"; // "%D8" is half a letter: decodeURI throws on it
+        axios.get.mockImplementation(async (url: string) => {
+            if (url.startsWith("/api/dashboard/traffic")) return { data: { ...traffic, pages: [{ key: cut, current: 4, previous: 0 }], landing: [{ key: "/ar/blog/%D9%8", current: 2, previous: 0 }] } };
+            if (url.startsWith("/api/dashboard/search-console")) return { data: { configured: false } };
+            return { data: indexing };
+        });
+        render(<TrafficPage />);
+        expect(await screen.findByText("/ar/blog/مق…")).toBeTruthy();
+        expect(screen.getByText("/ar/blog/…")).toBeTruthy();
+    });
+
     it("asks for the data for the chosen period", async () => {
         render(<TrafficPage />);
         await screen.findByText("Why did it move?");

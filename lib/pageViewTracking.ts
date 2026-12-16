@@ -3,6 +3,7 @@
 // agent is stored. The only id is a random one kept in sessionStorage, which dies with the tab,
 // so a visit can be counted once. Server half: lib/pageViews.ts + app/api/track/view.
 import { isPrivatePath, localeFromPath, type LeadLocale } from "@/lib/leadTracking";
+import { clipPath } from "@/lib/readablePath";
 
 export const VIEW_URL = "/api/track/view";
 const SID_KEY = "nit_sid";
@@ -36,7 +37,7 @@ export function buildPageViewPayload(input: {
 }): PageViewPayload | null {
     const { location, referrer, sid, entry } = input;
     if (isPrivatePath(location.pathname)) return null;
-    const payload: PageViewPayload = { page: location.pathname.slice(0, 300), locale: localeFromPath(location.pathname), entry, sid };
+    const payload: PageViewPayload = { page: clipPath(location.pathname), locale: localeFromPath(location.pathname), entry, sid };
     if (!entry) return payload;
     let referrerHost: string | undefined;
     try {
