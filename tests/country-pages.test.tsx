@@ -81,3 +81,10 @@ describe("Saudi e-commerce page", () => {
         expect(read("app/llms.txt/route.ts")).toContain(KSA_PAGE_PATH);
     });
 });
+
+// Decision 2026-12-16: Buzz is off the site — its apps left the App Store.
+describe("Buzz is not named by the site's code or project data", () => {
+    it.each(["lib/servicesData.ts", "scripts/data/promos.json", "lib/faqData.ts", "public/languages/ar.json", "public/languages/en.json"])("%s", (file) => {
+        expect(read(file)).not.toMatch(/Buzz|(?<![\u0621-\u064A])باز(?![\u0621-\u064A])/);
+    });
+});

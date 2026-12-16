@@ -72,18 +72,6 @@
       }
     },
     {
-      "match": "Buzz",
-      "services": [
-        "ecommerce-app",
-        "delivery-app",
-        "restaurant-app",
-        "android-app",
-        "ios-app"
-      ],
-      "categoryEn": "Food delivery · Saudi Arabia",
-      "categoryAr": "توصيل طعام · السعودية"
-    },
-    {
       "match": "PayPoins",
       "services": [
         "loyalty-app",

@@ -157,7 +157,6 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
     ],
     relatedProjects: [
       { nameEn: "Tawreedat Go", nameAr: "توريدات جو", href: "/our-projects" },
-      { nameEn: "Buzz", nameAr: "باز", href: "/our-projects" },
     ],
   },
 
@@ -207,7 +206,6 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
     ],
     relatedProjects: [
       { nameEn: "Tawreedat Go", nameAr: "توريدات جو", href: "/our-projects" },
-      { nameEn: "Buzz", nameAr: "باز", href: "/our-projects" },
     ],
   },
 
@@ -254,7 +252,7 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
           "أنظمة إدارية لإدارة القوائم والفروع والطلبات ونقاط البيع من لوحة تحكم واحدة.",
       },
     ],
-    relatedProjects: [{ nameEn: "Buzz", nameAr: "باز", href: "/our-projects" }],
+    relatedProjects: [],
   },
 
   // ── Loyalty ─────────────────────────────────────────────────────────────
@@ -501,7 +499,6 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
       },
     ],
     relatedProjects: [
-      { nameEn: "Buzz", nameAr: "باز", href: "/our-projects" },
       { nameEn: "Tawreedat Go", nameAr: "توريدات جو", href: "/our-projects" },
     ],
   },
@@ -551,7 +548,6 @@ export const servicesData: Record<ServiceKey, ServiceData> = {
       },
     ],
     relatedProjects: [
-      { nameEn: "Buzz", nameAr: "باز", href: "/our-projects" },
       { nameEn: "PayPoins", nameAr: "بايبوينس", href: "/our-projects" },
     ],
   },
