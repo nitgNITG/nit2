@@ -59,6 +59,7 @@ function buildLlmsTxt(base: string, articles: string[]): string {
         "## Services",
         "",
         ...SERVICES.map((s) => bilingual(base, `/our-services/${s.slug}`, s.name, s.note)),
+        bilingual(base, "/our-services/ecommerce-app/saudi-arabia", "E-commerce development in Saudi Arabia", "Arabic RTL stores and shopping apps: mada, Apple Pay, STC Pay, Tabby, Tamara, ZATCA e-invoicing connection"),
         "",
         "## Our Projects",
         "",

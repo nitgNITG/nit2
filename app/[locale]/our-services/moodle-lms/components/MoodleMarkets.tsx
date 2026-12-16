@@ -78,7 +78,9 @@ const MoodleMarkets = async () => {
                             <span className='text-3xl'>🌍</span>
                             <div className={isAr ? 'text-right w-full' : 'text-left w-full'}>
                                 <h3 className='text-white font-bold text-lg'>{isAr ? 'دول الخليج العربي' : 'Arab Gulf Countries'}</h3>
-                                <p className='text-[#00FFB2] text-xs'>{isAr ? 'السعودية · الإمارات · قطر · الكويت · البحرين · عُمان' : 'Saudi Arabia · UAE · Qatar · Kuwait · Bahrain · Oman'}</p>
+                                <p className='text-[#00FFB2] text-xs'>
+                                    <a href='#saudi-arabia' className='underline underline-offset-4 font-semibold'>{isAr ? 'السعودية' : 'Saudi Arabia'}</a> · <a href='#uae' className='underline underline-offset-4 font-semibold'>{isAr ? 'الإمارات' : 'UAE'}</a> · {isAr ? 'قطر · الكويت · البحرين · عُمان' : 'Qatar · Kuwait · Bahrain · Oman'}
+                                </p>
                             </div>
                         </div>
                         <div className='p-6 space-y-3'>

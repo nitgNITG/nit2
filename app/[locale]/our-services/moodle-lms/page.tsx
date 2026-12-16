@@ -10,6 +10,7 @@ import ProjectShowcaseSection from '../../components/promo/ProjectShowcaseSectio
 import MoodleMarkets from './components/MoodleMarkets'
 import MoodleProcess from './components/MoodleProcess'
 import Contact from '../../components/Contact'
+import CountrySections from '../../components/CountrySections'
 import Footer from '../../components/Footer'
 import SocialMedia from '../../components/SocialMedia'
 import DownSide from '../../components/DownSide'
@@ -28,6 +29,7 @@ export default function MoodlePage({ params: { locale } }: { params: { locale: s
             <MoodleHeader />
             <ScrollReveal><MoodleFeatures /></ScrollReveal>
             <ScrollReveal><MoodleMarkets /></ScrollReveal>
+            <CountrySections service="moodle" locale={locale} />
             <ScrollReveal><ServiceOfferings service="moodle" /></ScrollReveal>
             <ProjectShowcaseSection service='moodle-lms' />
             <ScrollReveal><MoodleProcess /></ScrollReveal>

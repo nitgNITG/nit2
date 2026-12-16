@@ -14,6 +14,7 @@ const staticPages = [
     { path: "/our-projects", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/our-services/moodle-lms", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/our-services/ecommerce-app", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/our-services/ecommerce-app/saudi-arabia", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/our-services/delivery-app", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/our-services/restaurant-app", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/our-services/loyalty-app", priority: 0.9, changeFrequency: "monthly" as const },

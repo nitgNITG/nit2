@@ -6,7 +6,7 @@
 // user actually sees — a requirement for valid FAQ rich results.
 
 export type FAQ = { q: string; a: string }
-export type FAQPageKey = 'home' | 'moodle' | 'ecommerce' | 'delivery' | 'restaurant' | 'loyalty' | 'edu' | 'aiEdu' | 'school' | 'android' | 'ios' | 'web'
+export type FAQPageKey = 'home' | 'moodle' | 'ecommerce' | 'ecommerceKsa' | 'delivery' | 'restaurant' | 'loyalty' | 'edu' | 'aiEdu' | 'school' | 'android' | 'ios' | 'web'
 
 export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
 
@@ -158,6 +158,23 @@ export const FAQS: Record<FAQPageKey, { ar: FAQ[]; en: FAQ[] }> = {
                 q: 'Do you support multi-vendor eCommerce?',
                 a: 'Yes, we develop multi-vendor eCommerce platforms (like Amazon or Jumia) that allow multiple sellers on the same platform, each with their own independent dashboard.',
             },
+        ],
+    },
+
+    ecommerceKsa: {
+        ar: [
+            { q: 'هل تربطون المتجر بمدى وApple Pay وSTC Pay؟', a: 'نعم، ومعها التقسيط عبر تابي وتمارا. نربط بوابة الدفع التي تتعاقد معها بالمتجر والتطبيق.' },
+            { q: 'هل يعمل المتجر مع الفوترة الإلكترونية ZATCA؟', a: 'تصدر الفاتورة من حلّك المتوافق مع هيئة الزكاة والضريبة والجمارك (نظام ERP أو مزود خدمة)، ونحن نربط طلبات المتجر ومرتجعاته به.' },
+            { q: 'هل يمكن الانتقال من سلة أو زد إلى متجر مخصص؟', a: 'نعم. نبدأ بمراجعة ما يمكن تصديره من متجرك الحالي من منتجات وعملاء وطلبات، ثم نخطط للنقل.' },
+            { q: 'كم يستغرق تنفيذ المتجر والتطبيق؟', a: 'من 6 إلى 14 أسبوعاً حسب التعقيد. المتاجر متعددة البائعين أو المربوطة بنظام ERP تستغرق أكثر.' },
+            { q: 'هل الواجهة بالعربية والإنجليزية؟', a: 'نعم، واجهة عربية RTL كاملة مع التبديل إلى الإنجليزية، في المتجر والتطبيق.' },
+        ],
+        en: [
+            { q: 'Do you connect the store to mada, Apple Pay and STC Pay?', a: 'Yes, and Tabby and Tamara instalments too. We connect the payment gateway you sign up with to both the store and the app.' },
+            { q: 'Does the store work with ZATCA e-invoicing?', a: 'The invoice is issued by your ZATCA-compliant solution (an ERP or a service provider); we connect the store’s orders and refunds to it.' },
+            { q: 'Can we move from Salla or Zid to a custom store?', a: 'Yes. We start by reviewing what can be exported from your current store (products, customers, orders) and then plan the move.' },
+            { q: 'How long does the store and app take?', a: '6–14 weeks depending on complexity. Multi-vendor or ERP-connected stores take longer.' },
+            { q: 'Is the interface in Arabic and English?', a: 'Yes, a full Arabic RTL interface with a switch to English, in both the store and the app.' },
         ],
     },
 
