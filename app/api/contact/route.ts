@@ -7,6 +7,7 @@ import { BLOCKED_DOMAINS } from "@/lib/spamRules";
 import { whatsappVerifyConfig, newVerifyCode, verifyLink, isPlausibleLeadPhone } from "@/lib/whatsappVerify";
 import { localeFromPath } from "@/lib/leadTracking";
 import { checkContactSpam, checkFormToken, NOT_SPAM } from "@/lib/contactSpam";
+import { sendLeadAlert } from "@/lib/leadAlert";
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
@@ -108,6 +109,9 @@ export async function POST(req: NextRequest) {
         });
 
         console.log(`[Contact] ✅ ${email} → stage:${stage} score:${score} | from:${sourcePage} ref:${sourceRef ?? 'direct'} utm:${utmSource ?? '-'}`);
+
+        // Not awaited: the visitor doesn't wait for the mail server, and sendLeadAlert never throws.
+        void sendLeadAlert({ name, email, phone, subject, message, country, service, budget, timeline, role, pain, stage, score, sourcePage, sourceRef, utmSource });
 
         // WhatsApp notification for hot leads (SQL / Opportunity)
         if (stage === 'sql' || stage === 'opportunity') {
