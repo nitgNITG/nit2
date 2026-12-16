@@ -1,0 +1,19 @@
+[Unit]
+Description=NIT daily reports from ClickUp (P10)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=nit-reports
+Group=nit-reports
+WorkingDirectory=/opt/nit-daily-reports
+EnvironmentFile=/opt/nit-daily-reports/.env
+ExecStart=/usr/bin/node send-daily-reports.mjs
+# The failed emails are tried once more after 5 minutes, inside the script.
+TimeoutStartSec=30min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/nit-daily-reports

@@ -1,0 +1,15 @@
+{
+  "name": "nit-daily-reports",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NIT daily reports from ClickUp (task P10): a report per project for its manager and a personal email per employee, run by a systemd timer on the NIT server",
+  "type": "module",
+  "main": "send-daily-reports.mjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dry-run": "node --env-file=.env send-daily-reports.mjs --dry-run"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
