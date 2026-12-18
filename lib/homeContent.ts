@@ -33,11 +33,11 @@ export const HOME_PICKED_ARTICLES = [
 const PROJECT_SELECT = { id: true, img: true, title: true, titleEn: true, description: true, descriptionEn: true } as const;
 
 const loadProjects = unstable_cache(
-    async (type: string | null, important: boolean) => prisma.project.findMany({
+    async (type: string | null, important: boolean) => (await prisma.project.findMany({
         where: { ...(type ? { types: { has: type } } : {}), ...(important ? { important: true } : {}) },
-        select: PROJECT_SELECT,
+        select: { ...PROJECT_SELECT, visible: true },
         orderBy: { order: 'asc' },
-    }),
+    })).filter((p) => p.visible !== false),
     ['home-projects'],
     { tags: [PROJECTS_TAG], revalidate: 3600 },
 );

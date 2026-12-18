@@ -46,7 +46,7 @@ const OurProjectsHeader = ({ withFeatured = false }: { withFeatured?: boolean })
                             {locale === 'ar' ? (
                                 <>
                                     <h1 className='text-xl md:text-2xl lg:text-3xl 2xl:text-5xl font-bold leading-tight drop-shadow-lg'>
-                                        <span className='text-white'>مشاريعنا البرمجية</span>
+                                        <span className='text-white'>مشروعاتنا البرمجية</span>
                                         <span className='block mt-2' style={{ color: '#00FFCD' }}>والتصميمية</span>
                                     </h1>
                                 </>

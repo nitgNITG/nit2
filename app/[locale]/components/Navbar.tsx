@@ -193,7 +193,7 @@ const Navbar = () => {
 
     /* ╔══════════════ UI TWEAKS — toggle by swapping which line is commented ══════════════╗ */
 
-    const NAV_LINK_BASE = 'text-sm 2xl:text-base font-semibold whitespace-nowrap px-2 xl:px-3 2xl:px-4 py-1.5 rounded-full transition-colors hover:bg-[#1E7D67]/5'
+    const NAV_LINK_BASE = 'text-sm 2xl:text-base font-semibold whitespace-nowrap px-1.5 xl:px-3 2xl:px-4 py-1.5 rounded-full transition-colors hover:bg-[#1E7D67]/5'
     const ACTIVE_LINK_CLASS = 'bg-[#1E7D67]/10 text-[#1E7D67] font-bold ring-1 ring-[#1E7D67]/20'
     const MOBILE_LINK_BASE = 'inline-block font-semibold text-xl px-5 py-2 rounded-full transition-colors'
     const MOBILE_ACTIVE_CLASS = 'bg-[#00FFB2]/15 text-[#00FFB2] font-bold ring-1 ring-[#00FFB2]/30'
@@ -231,13 +231,13 @@ const Navbar = () => {
                     <div className='flex justify-between items-center'>
 
                     {/* Logo + Nav */}
-                    <div className='flex items-center gap-5 lg:gap-10'>
+                    <div className='flex items-center gap-5 lg:gap-3 xl:gap-10'>
                         <Link href='/' aria-label='N.I.T home'>
                             <span className={clsx('logo-intro-wrap', { 'logo-intro': logoIntro })}>
                                 <Logo className='' />
                             </span>
                         </Link>
-                        <ul className='hidden lg:flex gap-1 items-center'>
+                        <ul className='hidden lg:flex gap-0 xl:gap-1 items-center'>
                             {items.map((item) => (
                                 ('children' in item || 'links' in item) ? (
                                     <li

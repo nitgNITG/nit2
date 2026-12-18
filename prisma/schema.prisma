@@ -75,6 +75,13 @@ model Project {
   categoryAr    String?
   features      ProjectFeature[]
   keyResults    ProjectKeyResult[]
+  // Shown on Our Projects and in the letterhead PDF (lib/platformLinks.ts).
+  visible       Boolean? // null on older rows means visible
+  country       String? // client's country code, a key of COUNTRIES
+  status        String? // "live" (also null) | "development"
+  partnerAr     String? // the body behind the project, e.g. a ministry
+  partnerEn     String?
+
   // AI agent (search_projects): null/absent = visible; false hides it from the agent.
   aiVisible     Boolean?
   aiSummary     String?
@@ -566,4 +573,25 @@ model VideoCategory {
   labelEn   String
   order     Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+// Retired: merged into Project. Kept so the old rows can still be read (GET ?legacy=1).
+model PlatformLink {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  nameAr        String
+  nameEn        String?
+  descriptionAr String
+  descriptionEn String?
+  img           String
+  webUrl        String?
+  androidUrl    String?
+  iosUrl        String?
+  category      String? // "education" | "ecommerce" (null on rows added before categories)
+  order         Int      @default(0) // position on the page and in the PDF
+  visible       Boolean  @default(true)
+  country       String? // client's country code, a key of COUNTRIES (lib/platformLinks.ts)
+  status        String? // "live" (also null) | "development"
+  partnerAr     String? // the body behind the platform, e.g. a ministry
+  partnerEn     String?
+  createdAt     DateTime @default(now())
 }

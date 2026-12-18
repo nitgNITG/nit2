@@ -6,6 +6,15 @@ const withNextIntl = createNextIntlPlugin();
 // Permanent (301/308) redirects preserve existing Google rankings & backlinks.
 const MOVED_SERVICE_SLUGS = ['moodle-lms', 'ecommerce-app', 'delivery-app', 'restaurant-app', 'loyalty-app'];
 
+// Same idea for one section of the projects page: /ar/our-projects?type=games is served by
+// app/[locale]/our-projects/t/[type] so a shared link gets its own preview. Only the known
+// sections (lib/projectSections.ts); any other ?type= stays the plain page.
+export const PROJECT_SECTION_REWRITE = {
+    source: '/:locale(ar|en)/our-projects',
+    has: [{ type: 'query', key: 'type', value: '(?<type>ecommerce|lms|games|unity-simulations|meetings)' }],
+    destination: '/:locale/our-projects/t/:type',
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     // The secondary MySQL Prisma client (node_modules/prismamysql) ships a native
@@ -51,12 +60,17 @@ const nextConfig = {
         ];
     },
     async rewrites() {
-        return [
-            {
-                source: '/isharat-api/:path*',
-                destination: 'https://apis.isharat.net/:path*',
-            },
-        ];
+        return {
+            // Before the pages: /ar/our-projects exists as a page, so a later rewrite never fires.
+            beforeFiles: [PROJECT_SECTION_REWRITE],
+            afterFiles: [
+                {
+                    source: '/isharat-api/:path*',
+                    destination: 'https://apis.isharat.net/:path*',
+                },
+            ],
+            fallback: [],
+        };
     },
     images: {
         // Serve AVIF first (50% smaller than WebP), fallback to WebP, then original

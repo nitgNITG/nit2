@@ -12,17 +12,19 @@ export const PROJECTS_TAG = 'projects';
 const SELECT = {
     id: true, img: true, title: true, titleEn: true, description: true, descriptionEn: true,
     types: true, links: true, order: true, promo: true, featuredOrder: true, services: true,
-    categoryEn: true, categoryAr: true, features: true, keyResults: true,
+    categoryEn: true, categoryAr: true, features: true, keyResults: true, visible: true,
 } as const;
 
+const shown = <T extends { visible?: boolean | null }>(rows: T[]) => rows.filter((r) => r.visible !== false);
+
 const loadForService = unstable_cache(
-    async (service: string) => (await prisma.project.findMany({ where: { services: { has: service } }, select: SELECT, orderBy: { order: 'asc' } })) as StoredProject[],
+    async (service: string) => shown(await prisma.project.findMany({ where: { services: { has: service } }, select: SELECT, orderBy: { order: 'asc' } })) as StoredProject[],
     ['projects-for-service'],
     { tags: [PROJECTS_TAG], revalidate: 3600 },
 );
 
 const loadFeaturedCandidates = unstable_cache(
-    async () => (await prisma.project.findMany({ where: { featuredOrder: { not: null } }, select: SELECT })) as StoredProject[],
+    async () => shown(await prisma.project.findMany({ where: { featuredOrder: { not: null } }, select: SELECT })) as StoredProject[],
     ['projects-featured'],
     { tags: [PROJECTS_TAG], revalidate: 3600 },
 );
@@ -44,6 +46,22 @@ export async function getFeaturedProjects(locale: string): Promise<ShowcaseProje
         return pickFeatured(await loadFeaturedCandidates()).map((r) => toShowcaseProject(r, locale)).filter((p) => p.promo);
     } catch (e) {
         console.error('[projectShowcase] featured query failed:', (e as Error).message);
+        return [];
+    }
+}
+
+const loadWithPromo = unstable_cache(
+    async () => shown(await prisma.project.findMany({ select: SELECT, orderBy: { order: 'asc' } })).filter((p) => p.promo) as StoredProject[],
+    ['projects-with-promo'],
+    { tags: [PROJECTS_TAG], revalidate: 3600 },
+);
+
+/** Every visible project's promo, for the "Watch promo" button on the cards. */
+export async function getPromos(locale: string): Promise<ShowcaseProject[]> {
+    try {
+        return (await loadWithPromo()).map((r) => toShowcaseProject(r, locale)).filter((p) => p.promo);
+    } catch (e) {
+        console.error('[projectShowcase] promo query failed:', (e as Error).message);
         return [];
     }
 }

@@ -73,7 +73,7 @@ const ServiceOfferings = async ({ service }: { service: ServiceKey }) => {
                 <div className='mt-10 bg-[#F2F3FA] border rounded-xl p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between'>
                     <p className={`text-sm font-semibold text-gray-700 text-center ${isAr ? 'sm:text-right' : 'sm:text-left'}`}>
                         {isAr
-                            ? 'شاهد أمثلة حية على هذه الخدمة في مشاريعنا'
+                            ? 'شاهد أمثلة حية على هذه الخدمة في مشروعاتنا'
                             : 'See live examples of this service in our projects'}
                     </p>
                     <div className='flex flex-wrap gap-2 justify-center'>

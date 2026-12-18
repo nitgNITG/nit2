@@ -10,21 +10,21 @@ export async function generateMetadata({
     const isAr = locale === "ar";
     return {
         title: isAr
-            ? "مشاريعنا | منصات Moodle والتجارة الإلكترونية | NIT"
+            ? "مشروعاتنا | منصات Moodle والتجارة الإلكترونية | NIT"
             : "Our Projects | Moodle LMS & eCommerce Apps",
         description: isAr
             ? "شاهد أعمال الشركة الوطنية لهندسة البرمجيات: منصات Moodle التعليمية، تطبيقات التجارة الإلكترونية على Google Play وApp Store. خبرة 13+ سنة وأكثر من 150 مشروعاً ناجحاً."
             : "Explore N.I.T Egypt's portfolio: live Moodle LMS platforms, eCommerce apps on Google Play & App Store, custom software solutions for Egypt and Gulf markets. 13+ years, 150+ projects.",
         alternates: localeAlternates(locale, "/our-projects"),
         openGraph: {
-            title: isAr ? "مشاريعنا | الشركة الوطنية NIT" : "Our Projects | Moodle LMS & eCommerce Apps | N.I.T Egypt",
+            title: isAr ? "مشروعاتنا | الشركة الوطنية NIT" : "Our Projects | Moodle LMS & eCommerce Apps | N.I.T Egypt",
             description: isAr
                 ? "منصات Moodle وتطبيقات التجارة الإلكترونية — 150+ مشروع ناجح لمصر والخليج"
                 : "Live Moodle LMS platforms & eCommerce apps built for Egypt and Gulf clients. 150+ projects.",
             url: `https://www.nitg-eg.com/${locale}/our-projects`,
             type: "website",
             locale: isAr ? "ar_EG" : "en_US",
-            images: [{ url: "https://www.nitg-eg.com/og-image.png", width: 1200, height: 630, alt: "مشاريع N.I.T Egypt — منصات Moodle وتطبيقات التجارة الإلكترونية" }],
+            images: [{ url: "https://www.nitg-eg.com/og-image.png", width: 1200, height: 630, alt: "مشروعات N.I.T Egypt — منصات Moodle وتطبيقات التجارة الإلكترونية" }],
         },
         twitter: {
             card: "summary_large_image",

@@ -59,7 +59,7 @@ const COPY = {
         subStaticWeb: 'منصات حقيقية نفّذها فريقنا، تعمل الآن وتُستخدم كل يوم.',
         featuredEyebrow: 'أعمال مميزة · شاهد',
         featuredTitleMany: (n: number) => (n === 2 ? 'مشروعان يتحدثان عن نفسيهما' : 'ثلاثة مشاريع تتحدث عن نفسها'),
-        featuredTitleOne: 'شاهد أحد مشاريعنا وهو يعمل',
+        featuredTitleOne: 'شاهد أحد مشروعاتنا وهو يعمل',
         featuredTabs: 'مشاريع مميزة',
         switcher: 'اختر مشروعاً',
         prevProject: (name: string) => `المشروع السابق: ${name}`,

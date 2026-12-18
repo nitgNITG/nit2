@@ -7,6 +7,7 @@
  * can't clear this app's cache: direct DB edits and the other app on the same
  * databases (www.nitg-eg.com runs repo nit, dev.nitg-eg.com runs nit2).
  */
+import { fromProject } from '@/lib/platformLinks';
 import { unstable_cache } from 'next/cache';
 import prisma from '@/prisma/client';
 import prismaMysql from '@/lib/prismaMysql';
@@ -28,7 +29,8 @@ export const publicProjects = unstable_cache(
         // Filter by type unless 'all' or omitted (home page marquee shows everything)
         if (type && type !== 'all') where.types = { has: type };
         if (important) where.important = true;
-        return prisma.project.findMany({ where, select, orderBy: { order: 'asc' } });
+        const rows = await prisma.project.findMany({ where, select: { ...select, visible: true }, orderBy: { order: 'asc' } });
+        return rows.filter((p) => p.visible !== false).map(({ visible: _, ...p }) => p);
     },
     ['public-projects'],
     { tags: [PROJECTS_TAG], revalidate: PUBLIC_READ_TTL_S },
@@ -59,4 +61,13 @@ export const allLicenses = unstable_cache(
         prismaMysql.license.findMany({ where: product ? { product } : {}, orderBy: [{ order: 'asc' }, { price: 'asc' }] }),
     ['all-licenses'],
     { tags: [LICENSES_TAG], revalidate: PUBLIC_READ_TTL_S },
+);
+
+/** Visible projects in their chosen order, as cards (/our-projects and /api/platform-links). */
+export const publicPlatformLinks = unstable_cache(
+    async () => (await prisma.project.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] }))
+        .map(fromProject)
+        .filter((p) => p.visible),
+    ['public-project-cards'],
+    { tags: [PROJECTS_TAG], revalidate: PUBLIC_READ_TTL_S },
 );

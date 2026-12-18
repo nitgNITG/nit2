@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import type { IconType } from 'react-icons'
 import {
     LuAccessibility, LuBadgeDollarSign, LuBell, LuBellOff, LuBot, LuCalendarClock, LuChartColumn, LuChartLine, LuContact, LuCreditCard,
-    LuFolderKanban, LuGlobe, LuGraduationCap, LuHandshake, LuHeartPulse, LuInbox, LuKeyRound, LuLayoutDashboard,
+    LuFolderKanban, LuGlobe, LuGraduationCap, LuHandshake, LuHeartPulse, LuInbox, LuKeyRound, LuLayoutDashboard, LuLayoutGrid,
     LuMailCheck, LuMenu, LuMonitorSmartphone, LuNewspaper, LuPlug, LuReceipt, LuSparkles, LuStore, LuTags, LuTicket, LuTrendingUp, LuUserCog, LuVideo, LuX,
 } from 'react-icons/lu'
 import useClickOutside from '../../hook/useClickOutSide'
@@ -23,6 +23,7 @@ const ICONS: Record<NavIcon, IconType> = {
     revenue: LuChartLine, licenses: LuKeyRound, platform: LuGlobe, integrations: LuPlug, health: LuHeartPulse,
     inbox: LuInbox, priceRanges: LuReceipt, tickets: LuTicket, meetings: LuCalendarClock, usage: LuChartColumn,
     analytics: LuSparkles, aiSettings: LuBot, staff: LuUserCog, followups: LuMailCheck, virtualUi: LuMonitorSmartphone, widgets: LuAccessibility, traffic: LuTrendingUp,
+    ourProjects: LuLayoutGrid,
 }
 
 function Badge({ n, tone = 'red', title }: { n: number; tone?: 'red' | 'amber'; title?: string }) {
